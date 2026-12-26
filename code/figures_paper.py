@@ -107,7 +107,7 @@ costs = [7429.0, 7439.4, 7468.7]
 ax[1].plot(taus, costs, "-o", ms=4, color="#6a1b9a", label="quantile level")
 ax[1].axhline(7424.6, color="#9e9e9e", ls="--", lw=1, label="mean forecast")
 ax[1].axhline(7427.9, color="#2e7d32", ls=":", lw=1, label="multi-task + NWP")
-ax[1].legend(fontsize=5.6, loc="lower right", frameon=False, handlelength=1.6, borderpad=0.1)
+ax[1].legend(fontsize=5.6, loc="upper left", frameon=False, handlelength=1.6, borderpad=0.1)
 ax[1].set_xlabel("quantile level $\\tau$"); ax[1].set_ylabel("Test cost (M EUR)")
 ax[1].set_title("(b) Test, realised prices", loc="left")
 fig.tight_layout(); fig.savefig(OUT + "fig5_tau_sweep.png"); plt.close(fig)
@@ -124,7 +124,7 @@ for i, r in d.iterrows():
     ax.text(i, r.TOTAL_MEUR + 14, f"{r.TOTAL_MEUR:,.0f}\n+{r.TOTAL_MEUR - 7151.3:,.0f}", ha="center",
             fontsize=6.5, color="#c62828")
 ax.axhline(7151.3, color="#2e7d32", ls="--", lw=1)
-ax.text(-0.45, 7156, "perfect foresight, a theoretical bound: 7,151.3 M EUR", color="#2e7d32", fontsize=6.5)
+ax.text(-0.45, 7112, "perfect foresight, a theoretical bound: 7,151.3 M EUR", color="#2e7d32", fontsize=6.5)
 ax.set_xticks(x); ax.set_xticklabels([m.replace("_", "\n") for m in d.model], fontsize=6.5)
 ax.set_xlim(-0.5, len(d) - 0.5); ax.set_ylim(7100, 7620)
 ax.set_ylabel("Settlement cost (M EUR)")
