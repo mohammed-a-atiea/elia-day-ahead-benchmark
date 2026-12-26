@@ -4,8 +4,8 @@ Manuscript: "What day-ahead forecasting is worth: an open benchmark for solar, w
 Belgian grid, and why the model matters less than the forecast".
 
 Repository: https://github.com/mohammed-a-atiea/elia-day-ahead-benchmark (public). This archive holds
-118 entries. A tagged release is being deposited with Zenodo so that the deposit mints its own DOI; the
-repository URL is the stable pointer until that identifier exists.
+95 entries: 90 files and 5 directories. A DOI will be minted when the archive is deposited with
+Zenodo; until then the repository URL is the stable pointer.
 
 This archive contains the code that produced every number, table and figure in the manuscript, the
 assembled hourly dataset, the result tables the manuscript was built from, and the figures.
