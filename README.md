@@ -1,7 +1,11 @@
 # Reproducibility archive
 
-Manuscript: "An open benchmark for day-ahead solar, wind and load forecasting: multi-task sharing,
-physics-informed targets, real NWP and the simulated cost of being wrong".
+Manuscript: "What day-ahead forecasting is worth: an open benchmark for solar, wind and load on the
+Belgian grid, and why the model matters less than the forecast".
+
+Repository: https://github.com/mohammed-a-atiea/elia-day-ahead-benchmark (public). This archive holds
+118 entries. A tagged release is being deposited with Zenodo so that the deposit mints its own DOI; the
+repository URL is the stable pointer until that identifier exists.
 
 This archive contains the code that produced every number, table and figure in the manuscript, the
 assembled hourly dataset, the result tables the manuscript was built from, and the figures.
