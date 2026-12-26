@@ -1,0 +1,22 @@
+target,representation,model,RMSE_MW,MAE_MW,R2,skill
+load_mw,raw MW (all hours),Persistence,732.9,508.0,0.7096,0.0
+load_mw,raw MW (all hours),Ridge,473.1,355.8,0.879,0.3545
+load_mw,raw MW (all hours),MLP,398.4,288.8,0.9142,0.4564
+wind_mw,raw MW (all hours),Persistence,1429.1,1061.3,-0.1741,0.0
+wind_mw,raw MW (all hours),Ridge,1179.1,945.4,0.2008,0.175
+wind_mw,raw MW (all hours),MLP,1291.4,1026.8,0.0413,0.0964
+pv_mw,raw MW (all hours),Persistence,950.7,444.6,0.7758,0.0
+pv_mw,raw MW (all hours),Ridge,827.9,462.3,0.83,0.1291
+pv_mw,raw MW (all hours),MLP,855.1,438.5,0.8186,0.1005
+pv_mw,raw MW (daylight only),Persistence,1318.0,854.5,0.6465,0.0
+pv_mw,raw MW (daylight only),Ridge,1142.6,802.0,0.7344,0.1331
+pv_mw,raw MW (daylight only),MLP,1185.3,831.8,0.7141,0.1007
+pv_mw,clear-sky index kt,Persistence,1317.8,854.4,0.6467,0.0
+pv_mw,clear-sky index kt,Ridge,1092.2,753.1,0.7573,0.1712
+pv_mw,clear-sky index kt,MLP,1252.3,849.0,0.681,0.0497
+wind_mw,raw MW,Persistence,1429.1,1061.3,-0.1741,0.0
+wind_mw,raw MW,Ridge,1179.1,945.4,0.2008,0.1749
+wind_mw,raw MW,MLP,1291.4,1026.8,0.0413,0.0964
+wind_mw,implied wind speed,Persistence,1429.2,1061.4,-0.1743,0.0
+wind_mw,implied wind speed,Ridge,1209.4,934.6,0.1592,0.1538
+wind_mw,implied wind speed,MLP,1504.3,1147.6,-0.3009,-0.0525

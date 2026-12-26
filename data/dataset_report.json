@@ -1,0 +1,89 @@
+{
+  "rows": 53185,
+  "start_utc": "2020-09-30 22:00:00+00:00",
+  "end_utc": "2026-10-25 22:00:00+00:00",
+  "missing_stamps": 0,
+  "raw_nan_cells": {
+    "load_mw": 1,
+    "wind_onshore_mw": 0,
+    "wind_offshore_mw": 0,
+    "pv_mw": 0
+  },
+  "imputed_hours": 1,
+  "imputed_timestamps": [
+    "2021-10-31 00:00:00+00:00"
+  ],
+  "negative_offshore_rows": 2979,
+  "negative_offshore_min_mw": -30.9,
+  "negative_offshore_median_mw": -11.4,
+  "wind_raw_min_mw": -23.299999999999997,
+  "wind_clipped_min_mw": 0.0,
+  "capacity_first": {
+    "cap_wind_total_mw": 4309.63,
+    "cap_pv_mw": 4037.141,
+    "cap_wind_off_mw": 1893.2,
+    "cap_wind_on_mw": 2416.4300000000003
+  },
+  "capacity_last": {
+    "cap_wind_total_mw": 5990.69,
+    "cap_pv_mw": 12128.284,
+    "cap_wind_off_mw": 2262.1,
+    "cap_wind_on_mw": 3728.59
+  },
+  "era5_nan_after_align": 0,
+  "output": "/downloads/elia_aligned_hourly.csv",
+  "cols": [
+    "load_mw",
+    "wind_onshore_mw",
+    "wind_offshore_mw",
+    "pv_mw",
+    "wind_mw",
+    "wind_mw_raw",
+    "cap_wind_total_mw",
+    "cap_pv_mw",
+    "cap_wind_off_mw",
+    "cap_wind_on_mw",
+    "era5_ws100_on",
+    "era5_ws100_on_51.05_3.72",
+    "era5_ws100_on_50.85_4.35",
+    "era5_ws100_on_50.45_4.85",
+    "era5_ws100_on_51.2_5.5",
+    "era5_ws100_off",
+    "local_time",
+    "hour_local",
+    "dow_local",
+    "doy",
+    "cos_zenith",
+    "ghi_clear_wm2",
+    "ghi_clear_hourly_wm2",
+    "poa_clear_hourly_wm2",
+    "poa_clear_max_hourly_wm2",
+    "net_load_mw"
+  ],
+  "target_summary": {
+    "load_mw": {
+      "min": 5930.2,
+      "max": 13539.9,
+      "mean": 9305.03,
+      "std": 1340.25
+    },
+    "wind_mw": {
+      "min": 0.0,
+      "max": 5020.2,
+      "mean": 1401.65,
+      "std": 1244.04
+    },
+    "pv_mw": {
+      "min": 0.0,
+      "max": 8537.2,
+      "mean": 902.47,
+      "std": 1521.07
+    },
+    "net_load_mw": {
+      "min": -630.6999999999989,
+      "max": 12970.7,
+      "mean": 7000.91,
+      "std": 2007.58
+    }
+  }
+}

@@ -1,0 +1,31 @@
+set,target,label,model,n_features,n_train,n_test,RMSE_MW,MAE_MW,R2,skill
+baseline,load_mw,Load,Persistence (24 h),17,34871,9359,732.9,508.0,0.7096,0.0
+baseline,load_mw,Load,Seasonal naive (168 h),17,34871,9359,640.3,461.2,0.7784,0.1264
+baseline,load_mw,Load,Ridge,17,34871,9359,473.1,355.8,0.879,0.3545
+baseline,load_mw,Load,MLP (64-32),17,34871,9359,398.8,289.1,0.914,0.4559
+baseline,load_mw,Load,Gradient boosting,17,34871,9359,388.7,281.7,0.9183,0.4696
+baseline,wind_mw,Wind,Persistence (24 h),17,34871,9359,1429.1,1061.3,-0.1741,0.0
+baseline,wind_mw,Wind,Seasonal naive (168 h),17,34871,9359,1760.9,1356.4,-0.7826,-0.2322
+baseline,wind_mw,Wind,Ridge,17,34871,9359,1179.1,945.4,0.2008,0.175
+baseline,wind_mw,Wind,MLP (64-32),17,34871,9359,1276.5,1017.0,0.0633,0.1068
+baseline,wind_mw,Wind,Gradient boosting,17,34871,9359,1261.3,1007.9,0.0855,0.1174
+baseline,pv_mw,PV,Persistence (24 h),17,34871,9359,950.7,444.6,0.7758,0.0
+baseline,pv_mw,PV,Seasonal naive (168 h),17,34871,9359,1230.3,593.3,0.6245,-0.2942
+baseline,pv_mw,PV,Ridge,17,34871,9359,827.9,462.3,0.83,0.1291
+baseline,pv_mw,PV,MLP (64-32),17,34871,9359,854.3,438.0,0.819,0.1014
+baseline,pv_mw,PV,Gradient boosting,17,34871,9359,1085.7,534.8,0.7076,-0.1421
+short_nwp,load_mw,Load,Persistence (24 h),29,5832,9359,732.9,508.0,0.7096,0.0
+short_nwp,load_mw,Load,Seasonal naive (168 h),29,5832,9359,640.3,461.2,0.7784,0.1264
+short_nwp,load_mw,Load,Ridge,29,5832,9359,498.7,372.8,0.8655,0.3196
+short_nwp,load_mw,Load,MLP (64-32),29,5832,9359,682.8,516.1,0.7479,0.0683
+short_nwp,load_mw,Load,Gradient boosting,29,5832,9359,474.0,346.7,0.8785,0.3533
+short_nwp,wind_mw,Wind,Persistence (24 h),29,5832,9359,1429.1,1061.3,-0.1741,0.0
+short_nwp,wind_mw,Wind,Seasonal naive (168 h),29,5832,9359,1760.9,1356.4,-0.7826,-0.2322
+short_nwp,wind_mw,Wind,Ridge,29,5832,9359,771.7,591.1,0.6577,0.46
+short_nwp,wind_mw,Wind,MLP (64-32),29,5832,9359,793.2,606.5,0.6383,0.445
+short_nwp,wind_mw,Wind,Gradient boosting,29,5832,9359,798.2,609.9,0.6337,0.4414
+short_nwp,pv_mw,PV,Persistence (24 h),29,5832,9359,950.7,444.6,0.7758,0.0
+short_nwp,pv_mw,PV,Seasonal naive (168 h),29,5832,9359,1230.3,593.3,0.6245,-0.2942
+short_nwp,pv_mw,PV,Ridge,29,5832,9359,669.7,427.2,0.8887,0.2955
+short_nwp,pv_mw,PV,MLP (64-32),29,5832,9359,674.6,364.1,0.8871,0.2903
+short_nwp,pv_mw,PV,Gradient boosting,29,5832,9359,675.4,347.4,0.8868,0.2895

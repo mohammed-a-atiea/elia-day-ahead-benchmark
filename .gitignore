@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+
+# not redistributed, see README "What is not included"
+data/raw/
+
+# intermediate predictions written by the earlier steps, not shipped
+results/preds.pkl
+results/preds_mt/
+results/baselines2_preds.npz
+
+# editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

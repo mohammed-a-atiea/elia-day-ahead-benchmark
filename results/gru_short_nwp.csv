@@ -1,0 +1,4 @@
+set,target,model,test_RMSE
+short_nwp,load,"GRU (NumPy, 24 h window)",486.7544721717159
+short_nwp,wind,"GRU (NumPy, 24 h window)",805.1837145131592
+short_nwp,pv,"GRU (NumPy, 24 h window)",709.3616127747151

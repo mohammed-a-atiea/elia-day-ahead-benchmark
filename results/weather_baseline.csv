@@ -1,0 +1,10 @@
+set,target,label,model,n_features,n_train,n_test,RMSE_MW,MAE_MW,R2,skill,ridge_alpha
+baseline,load_mw,Load,Persistence,17,34871,9359,732.9,508.0,0.7096,0.0,
+baseline,load_mw,Load,Ridge,17,34871,9359,473.1,355.8,0.879,0.3545,100.0
+baseline,load_mw,Load,MLP,17,34871,9359,398.8,289.1,0.914,0.4559,
+baseline,wind_mw,Wind,Persistence,17,34871,9359,1429.1,1061.3,-0.1741,0.0,
+baseline,wind_mw,Wind,Ridge,17,34871,9359,1179.1,945.4,0.2008,0.175,0.01
+baseline,wind_mw,Wind,MLP,17,34871,9359,1276.5,1017.0,0.0633,0.1068,
+baseline,pv_mw,PV,Persistence,17,34871,9359,950.7,444.6,0.7758,0.0,
+baseline,pv_mw,PV,Ridge,17,34871,9359,827.9,462.3,0.83,0.1291,0.01
+baseline,pv_mw,PV,MLP,17,34871,9359,854.3,438.0,0.819,0.1014,
