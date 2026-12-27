@@ -97,6 +97,7 @@ python3 code/tables_v8.py             # Tables 5, 5b, 5c, 6, 6b, 9, 10, 11
 # optional: code/tables_gate.py writes an earlier set of fragments under the same names as the
 # paper's (tab5, tab6b, tab8, tab9, tab10, tab11), so run it in a scratch copy if you want them
 python3 code/table_map.py             # the mapping above, read from the table files
+python3 code/fig1_v8.py; python3 code/figures_paper.py; python3 code/fig3_v8.py; python3 code/figs_v8.py; python3 code/figs_cost_v8.py  # Figures 1 to 8
 
 Dependencies: the exact versions that ran are pinned in `code/environment.txt` (Python 3.10.12,
 numpy 2.2.6, pandas 2.3.3, scikit-learn 1.7.2, matplotlib 3.10.9). scikit-learn is needed by
