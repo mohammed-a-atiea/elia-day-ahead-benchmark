@@ -215,7 +215,9 @@ new numbers; nothing already published changes.
   two days before delivery. Ridge: 204.8 MW gain over the full block and 207.3 without them. Network:
   275.6 and 279.7. Capacity-weighted variant: 187.5 and 190.1 for ridge, 234.0 and 237.7 for the
   network. The sign and the size survive, so the paper no longer claims the misalignment can only
-  have hurt it.
+  have hurt it. Those four pairs are superseded by the re-indexing recorded under "V19 to V23" below,
+  where the same check gives 205.5 and 281.2 for the first two and 186.5 for the weighted ridge; the
+  numbers above describe the pre-re-index alignment and should not be quoted as current.
 - Table 6b carries the interval on the root-mean-square change beside the interval on the
   mean-squared change for every cell, and Section 5.3 states why the correction is stated rather than
   applied.
