@@ -339,3 +339,25 @@ build it describes.
   `wind_inverse_reconstruction.py` and `settlement_regimes_decomp.csv`.
 - This log: "one and six hours" for the operator's products becomes "one and eight", matching the
   manuscript's arithmetic.
+
+## V24
+
+- Section 5.1's skill sentence named the learner order once for three lists; the order is now given
+  per target, since wind and photovoltaic production sort differently from load. No value changes.
+- Section 5.8's "the bias part changes sign with the regime for every schedule" was false for the
+  lag-24 row, whose bias part is +1.2 and +0.1; five of the six change sign.
+- "Frozen persistence is the only schedule with a positive bias" is now "the only schedule whose
+  bias is positive in both regimes", in Section 5.8, the abstract, contribution 5 and the
+  conclusion, because the lag-24 bias is positive in the positive-spread regime.
+- The Discussion sentence that called frozen persistence "a schedule whose cost is a bias" is
+  replaced by the mechanism of Section 5.8, so the two no longer disagree.
+- The ramp definition read "at or above 740 MW per hour", which counts 1,875 hours rather than the
+  1,872 the table reports; the rule is the top quintile and the threshold is 740.2, so the text now
+  says "above 740 MW per hour".
+- The wind-inverse reconstruction sentence now says what the round trip establishes (the
+  implementation matches the stated definition) and what it does not (that the curve describes the
+  fleet).
+- Reference 6 was checked for a volume and an article number after registration: Crossref returns
+  neither, Europe PMC has no record, and the publisher's page shows "Published: 20 December 2026"
+  with no volume or article number. The entry is left as it stands, and this line records that the
+  check was made rather than missed.
