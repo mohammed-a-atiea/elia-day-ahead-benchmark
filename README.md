@@ -29,7 +29,7 @@ not superseded.
 | Artefact | Script | Reads |
 |---|---|---|
 | Table 1, data sources | `code/tables.py` | `data/DATASET_CARD.md`, `data/dataset_report.json` |
-| Table 2, coverage | `code/tables.py` | `data/dataset_report.json` |
+| Table 2, coverage | `code/tables.py` | `data/dataset_report.json`, `data/nwp_gate.csv`, `data/nwp_gate_provenance.jsonl` |
 | Table 3, splits | `code/tables.py` | `data/features.csv.gz`, `results/baselines_clean_load.csv` |
 | Table 4, baselines | `code/tables_v8_std.py` | `results/baselines_v8_std.csv` |
 | Table 5, 5b, physics-guided | `code/tables_v8.py` | `results/phys_table.csv`, `results/mt_gate_rescored.csv` |
@@ -59,11 +59,25 @@ versions of Tables 4 and 7. The paper does not use them; its Tables 4 and 7 are 
 | Figure 7, rank divergence | `code/figs_cost_v8.py` | `results/settlement_gate_two_stage.csv` |
 | Figure 8, cost against the bound | `code/figs_cost_v8.py` | `results/settlement_gate_two_stage.csv` |
 
-## Reproducing
+## Result files and their producers
 
-The versions the archive was built and run with are in `env.txt`; the scripts import only those
-packages and the Python standard library, so an environment made from that file runs the block below
-as written.
+The scripts in the previous two tables turn result files into fragments and figures. The result
+files themselves come from the runs below, which are named here so that every script in `code/`
+appears somewhere a reader can find it.
+
+| Result file | Script | What it produces | Read by |
+|---|---|---|---|
+| `results/feasibility.json` | `code/feasibility.py` | physical feasibility screens on the assembled hourly file | Table 8 |
+| `results/ceiling_sensitivity.csv` | `code/ceiling_sensitivity.py` | the photovoltaic result under four clear-sky envelope definitions | Table 5c |
+| `results/mt_gate_rescored.csv` | `code/rescore_phys.py` | the multi-task grid rescored against the target units the paper reports | Tables 5, 5b, 6 |
+| `results/spatial_wind_ridge_union.csv` | `code/spatial_wind.py` | spatial wind input, ridge arms | Table 10 |
+| `results/spatial_wind_nn_union.csv` | `code/spatial_wind_nn.py` | neural confirmation of the spatial wind result, same net and budget | Table 10 |
+| `results/weather_controls.csv` | `code/weather_controls.py` | lagged and target-hour observed weather controls on the short window | Figure 4 |
+| `results/baselines_gate_*.csv`, `results/test_preds_gate_*.csv` | `code/run_baselines.py` | single-target baselines at the gate-closure origin | the gate-closure arms the settlement scripts read |
+| `results/qh_gate.csv`, `results/qh_gate_decomp.csv` | `code/qh_gate.py` | quarter-hourly sensitivity at the gate-closure origin, single imbalance price | the quarter-hourly paragraph of Section 5.6 |
+| none, prints its result | `code/envelope_exact.py` | the hour-by-hour envelope arithmetic behind the reported photovoltaic gain | the megawatt gain quoted with Table 5 |
+
+## Reproducing
 
 ```
 python3 code/build_dataset.py        # assembled hourly file from the Elia extracts
@@ -79,13 +93,20 @@ for s in 43 44; do MLPSEED=$s python3 code/wind_inverse_sensitivity.py base_low;
 python3 code/wind_inverse_tabulate.py  # the two wind-inverse tables
 python3 code/tables.py                # Tables 1, 2, 3, 8, and the earlier-pipeline 4 and 7
 python3 code/tables_v8_std.py         # Tables 4 and 7
-python3 code/tables_gate.py           # Tables 5 and 5b
 python3 code/tables_v8.py             # Tables 5, 5b, 5c, 6, 6b, 9, 10, 11
+# optional: code/tables_gate.py writes an earlier set of fragments under the same names as the
+# paper's (tab5, tab6b, tab8, tab9, tab10, tab11), so run it in a scratch copy if you want them
 python3 code/table_map.py             # the mapping above, read from the table files
+
+Dependencies: the exact versions that ran are pinned in `code/environment.txt` (Python 3.10.12,
+numpy 2.2.6, pandas 2.3.3, scikit-learn 1.7.2, matplotlib 3.10.9). scikit-learn is needed by
+`tables_v8_std.py` and `ceiling_sensitivity.py`; without it Tables 4, 7 and 5c cannot be produced,
+although the other eleven can.
 ```
 
-The manuscript source and its built PDF are not part of this tree; they travel with the submission
-and the archived deposit. The table and figure scripts write their output into `manuscript/tables/`
+The manuscript source and the PDF built from it are not part of this tree; they travel with the
+submission and the archived deposit, which is where `main.tex`, `main.pdf` and the build record in
+`BUILD.md` belong together. The table and figure scripts write their output into `manuscript/tables/`
 and `manuscript/figures/`, which they create if absent, so a fresh clone regenerates the fragments
 and figures without editing anything. The build is `pdflatex` twice, single column, with no
 shell-escape or external tool requirement.
@@ -94,8 +115,8 @@ shell-escape or external tool requirement.
 
 In: the scripts above, the result files every table is generated from, the multi-task prediction
 arrays under `results/mt_preds/` that the bootstrap reads, the feature file and the assembled hourly
-file, the price extracts, the NWP archive and its provenance, the environment file `env.txt`, and the
-correction log.
+file, the price extracts, the single-runs forecast archive `data/nwp_gate.csv` with its request log
+`data/nwp_gate_provenance.jsonl`, and the correction log.
 
 Out: the four raw quarter-hourly Elia measurement extracts. They are large and are redistributed by
 Elia under its own licence, so they are not shipped. The assembled hourly file

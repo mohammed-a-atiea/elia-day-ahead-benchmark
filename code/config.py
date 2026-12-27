@@ -21,9 +21,6 @@ ALIGNED = os.path.join(DATA, "elia_aligned_hourly.csv")
 DATASET_REPORT = os.path.join(DATA, "dataset_report.json")
 
 # downloaded source extracts
-NWP = os.path.join(EXTRACTS, "weather_nwp.json")
-WEATHER_CENTROID = os.path.join(EXTRACTS, "weather_centroid.json")
-WEATHER_PREVDAY1 = os.path.join(EXTRACTS, "weather_prevday1.json")
 IMB = os.path.join(EXTRACTS, "imbprices.csv")
 IMB_VAL = os.path.join(EXTRACTS, "imbprices_val.csv")
 DA_PRICE = os.path.join(DATA, "da_entsoe_be.json")

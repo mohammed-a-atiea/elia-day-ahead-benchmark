@@ -96,10 +96,19 @@ def t1():
 
 # ---------------------------------------------------------------- Table 2
 def t2():
+    """Data-quality rows for the assembled dataset and the forecast archive.
+
+    The forecast rows are read from the single-runs archive the paper describes
+    (data/nwp_gate.csv) and its request log, not from the older previous-runs
+    extract: the two products disagree about coverage and about boundary layer
+    height, and the paper describes this one.
+    """
     rep = js("dataset_report.json")
-    w = json.load(open(os.path.join(ROOT, "data", "extracts", "weather_nwp.json")))["hourly"]
-    nwp_missing = int(pd.Series(w["wind_speed_100m_previous_day1"]).isna().sum())
-    blh_missing = bool(pd.Series(w["boundary_layer_height_previous_day1"]).isna().all())
+    w = pd.read_csv(os.path.join(ROOT, "data", "nwp_gate.csv"), index_col=0, parse_dates=True)
+    fields = [c for c in w.columns if c not in ("run", "delivery_day")]
+    n_runs = int(w["run"].nunique())
+    nwp_missing = int(w[fields].isna().any(axis=1).sum())
+    blh = w["boundary_layer_height"]
     rows = [
         ["Missing timestamps", f"{rep['missing_stamps']}", "none needed, grid is regular"],
         ["Empty load cells", f"{rep['raw_nan_cells']['load_mw']} ({rep['imputed_timestamps'][0][:16]} UTC)",
@@ -108,20 +117,21 @@ def t2():
         ["Negative offshore wind rows",
          f"{rep['negative_offshore_rows']:,} (min {rep['negative_offshore_min_mw']:.1f} MW)",
          "clipped at 0; raw series retained"],
-        ["Missing NWP hours (2024)", f"{nwp_missing}", "linear interpolation"],
-        ["Boundary layer height in NWP archive",
-         "not published" if blh_missing else "published",
-         "field dropped"],
+        ["Missing values in the forecast archive",
+         f"{nwp_missing} cells over {n_runs} runs", "none needed"],
+        ["Boundary layer height in the forecast archive",
+         f"present, {blh.min():.0f} to {blh.max():,.0f} m", "used as a feature"],
     ]
     return dict(
         caption="Data-quality issues in the assembled dataset and their treatment.",
         note=f"The negative offshore rows are Elia's own upscaling artefact, not a transcription "
              f"error; clipping changes the total wind minimum from {rep['wind_raw_min_mw']:.1f} MW "
-             f"to {rep['wind_clipped_min_mw']:.1f} MW.",
+             f"to {rep['wind_clipped_min_mw']:.1f} MW. The forecast rows count all ten requested "
+             f"fields over the 955 archived runs.",
         colspec=">{\\raggedright\\arraybackslash}p{4.6cm}>{\\raggedright\\arraybackslash}p{4.2cm}>{\\raggedright\\arraybackslash}p{5.6cm}",
         header=["Issue", "Count", "Treatment"],
         rows=rows,
-        source="data/dataset_report.json and data/extracts/weather_nwp.json",
+        source="data/dataset_report.json, data/nwp_gate.csv and data/nwp_gate_provenance.jsonl",
     )
 
 

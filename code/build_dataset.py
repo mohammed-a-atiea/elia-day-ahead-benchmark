@@ -2,7 +2,7 @@
 import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+from config import (ALIGNED, DATASET_REPORT,
                    IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
                    ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import json
