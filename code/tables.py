@@ -257,7 +257,7 @@ def t3():
         note="Row counts are after feature warm-up and after dropping hours whose target was "
              "imputed. Validation is used only for hyperparameter selection and, where stated, for "
              "bias estimation. It is never used for fitting.",
-        colspec=">{\\raggedright\\arraybackslash}p{1.8cm}>{\\raggedright\\arraybackslash}p{4.5cm}>{\\raggedright\\arraybackslash}p{4.5cm}>{\\raggedright\\arraybackslash}p{4.5cm}",
+        colspec=">{\\raggedright\\arraybackslash}p{2.4cm}>{\\raggedright\\arraybackslash}p{4.0cm}>{\\raggedright\\arraybackslash}p{4.0cm}>{\\raggedright\\arraybackslash}p{4.0cm}",
         header=["Scheme", "Train", "Validation", "Test"],
         rows=rows,
         source="data/features.csv.gz and results/baselines_clean_load.csv",

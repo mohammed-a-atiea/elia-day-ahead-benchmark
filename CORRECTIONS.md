@@ -100,7 +100,7 @@ in this document was checked against the build described above.
 
 ## The regime rank correlations before and after the information-set correction
 
-The paper reports, in Section 5.8 and Table 11b, the rank correlation between accuracy and cost
+The paper reports, in Section 5.8 and Table 12b, the rank correlation between accuracy and cost
 inside each spread regime. The corrected pipeline gives -0.257 and -0.543 over all six schedules,
 +0.300 and -0.300 over the five that exclude frozen persistence, and +0.800 and -0.800 over the four
 that exclude both persistence rows. The earlier pipeline, whose results this file supersedes, gave
@@ -202,7 +202,7 @@ new numbers; nothing already published changes.
   the following day and wind and solar the previous day; near-real-time series exist at five-minute
   resolution with a lag of 12 to 45 minutes and are not used here; the weather run is available four
   to six hours after 00Z, leaving an eleven-hour margin.
-- Table 12 puts ramp and calm hours side by side for each schedule. `ramp_cost_denominator.py` now
+- Table 10 puts ramp and calm hours side by side for each schedule. `ramp_cost_denominator.py` now
   also writes the hours, the mean absolute spread, its standard deviation and the mean absolute error
   for each regime, and the table is generated from that file.
 - The back-transformation of Section 5.2 is now decomposed: 346 hours (1.24 per cent of the 27,964
@@ -222,3 +222,23 @@ new numbers; nothing already published changes.
   data row; it is now "Ceiling", and its provenance line says that the Change column is computed in
   the generator. Table 7's line now names `results/boosting_components.csv` as the source of its
   three boosting cells.
+
+## Table order and widths
+
+The third referee's reading copy had Table 12 printing before Tables 10 and 11, and Tables 3 and 9
+running past the right margin. Both are layout defects of this version and both are fixed here; no
+number changes.
+
+- The ramp table was added in Section 5.6, between Tables 9 and 10, but was numbered 12. Every table
+  number now follows the order in which the tables are first cited: the ramp table is Table 10, the
+  spatial input table is Table 11, the spread-regime table is Table 12 and the rank-correlation table
+  is Table 12b. The fragments, the mapping in `table_map.py`, the README table map and the running
+  text are renumbered to match; the fragment file names are unchanged, so `v8_tab12_ramp.tex` is
+  Table 10 and `v8_tab_regimes.tex` is Table 12.
+- Table 3 was 25 points wider than the text block and Table 9 was 69 points wider. Table 3's columns
+  are narrowed from 1.8 + 4.5 + 4.5 + 4.5 cm to 1.7 + 4.2 + 4.2 + 4.2 cm, and Table 9 is set at
+  scriptsize with a 4.0 cm schedule column and the row labels shortened to the form the running text
+  uses. Both are checked as page images, not only against the log.
+- Four floats appeared before the sentence that cites them: Tables 2b and 2c, Table 5b (cited only
+  from another table's note) and Table 6c. Each now has a citation in the running text ahead of the
+  float, and Figure 8 is moved below the paragraph that discusses it.

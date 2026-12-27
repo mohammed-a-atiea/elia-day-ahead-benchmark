@@ -1,4 +1,4 @@
-"""Table 11b: rank correlation between accuracy and cost inside each spread regime.
+"""Table 12b: rank correlation between accuracy and cost inside each spread regime.
 
 Spearman's rho between root-mean-square error and total settlement cost, inside each regime, under
 three row sets, with n and the exact two-sided permutation p-value. With n of four, five or six the

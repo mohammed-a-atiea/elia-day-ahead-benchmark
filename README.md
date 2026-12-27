@@ -31,6 +31,7 @@ not superseded.
 | Table 1, data sources | `code/tables.py` | `data/DATASET_CARD.md`, `data/dataset_report.json` |
 | Table 2, coverage | `code/tables.py` | `data/dataset_report.json`, `data/nwp_gate.csv`, `data/nwp_gate_provenance.jsonl` |
 | Table 2b, feature anchors | `code/tables.py` | `data/features.csv.gz` |
+| Table 2c, input availability against the gate | `code/tables.py` | the protocol of Sections 3, 4.1 and 4.9 (no result file) |
 | Table 3, splits | `code/tables.py` | `data/features.csv.gz`, `results/baselines_clean_load.csv` |
 | Table 4, baselines | `code/tables_v8_std.py` | `results/baselines_v8_std.csv` |
 | Table 5, 5b, physics-guided | `code/tables_v8.py` | `results/phys_table.csv`, `results/mt_gate_rescored.csv` |
@@ -41,12 +42,20 @@ not superseded.
 | Table 7, with and without weather | `code/tables_v8_std.py` | `results/baselines_v8_std.csv`, `results/boosting_components.csv` |
 | Table 8, feasibility screens | `code/tables.py` | `results/feasibility.json` |
 | Table 9, settlement | `code/tables_v8.py` | `results/settlement_gate_two_stage.csv`, `results/settlement_boosting.csv` |
-| Table 10, spatial input | `code/tables_v8.py` | `results/spatial_wind_ridge_union.csv`, `results/spatial_wind_nn_union.csv` |
-| Table 11, spread regimes | `code/tables_v8.py` | `results/settlement_regimes.csv` |
+| Table 10, ramp and calm hours | `code/tables_v8.py` | `results/ramp_cost_denominator.csv` |
+| Table 11, spatial input | `code/tables_v8.py` | `results/spatial_wind_ridge_union.csv`, `results/spatial_wind_nn_union.csv` |
+| Table 12, spread regimes | `code/tables_v8.py` | `results/settlement_regimes.csv` |
+| Table 12b, rank correlation by regime | `code/table11b.py` | `results/settlement_regimes.csv` |
 
 `code/tables.py` also writes `tab4_earlier.tex` and `tab7_earlier.tex`, the earlier pipeline's
 versions of Tables 4 and 7. The paper does not use them; its Tables 4 and 7 are the ones
 `code/tables_v8_std.py` writes.
+
+`code/tables_v8.py` also writes `v8_tab12.tex`, the quarter-hourly settlement sensitivity that
+Section 5.6 discusses in the text but that is not printed as a table. The fragment file names predate
+the last renumbering and are not table numbers: Table 10 is `v8_tab12_ramp.tex`, Table 11 is
+`v8_tab_spatial.tex`, Table 12 is `v8_tab_regimes.tex` and Table 12b is `v8_tab11b.tex`. The mapping
+in `code/table_map.py` is the authority.
 
 ## Figures
 
@@ -71,9 +80,10 @@ appears somewhere a reader can find it.
 |---|---|---|---|
 | `results/feasibility.json` | `code/feasibility.py` | physical feasibility screens on the assembled hourly file | Table 8 |
 | `results/ceiling_sensitivity.csv` | `code/ceiling_sensitivity.py` | the photovoltaic result under four clear-sky envelope definitions | Table 5c |
+| `results/ramp_cost_denominator.csv` | `code/ramp_cost_denominator.py` | hours, spread and error by ramp and calm regime, with the cost per MWh of error | Table 10 |
 | `results/mt_gate_rescored.csv` | `code/rescore_phys.py` | the multi-task grid rescored against the target units the paper reports | Tables 5, 5b, 6 |
-| `results/spatial_wind_ridge_union.csv` | `code/spatial_wind.py` | spatial wind input, ridge arms | Table 10 |
-| `results/spatial_wind_nn_union.csv` | `code/spatial_wind_nn.py` | neural confirmation of the spatial wind result, same net and budget | Table 10 |
+| `results/spatial_wind_ridge_union.csv` | `code/spatial_wind.py` | spatial wind input, ridge arms | Table 11 |
+| `results/spatial_wind_nn_union.csv` | `code/spatial_wind_nn.py` | neural confirmation of the spatial wind result, same net and budget | Table 11 |
 | `results/weather_controls.csv` | `code/weather_controls.py` | lagged and target-hour observed weather controls on the short window | Figure 4 |
 | `results/baselines_gate_*.csv`, `results/test_preds_gate_*.csv` | `code/run_baselines.py` | single-target baselines at the gate-closure origin | the gate-closure arms the settlement scripts read |
 | `results/qh_gate.csv`, `results/qh_gate_decomp.csv` | `code/qh_gate.py` | quarter-hourly sensitivity at the gate-closure origin, single imbalance price | the quarter-hourly paragraph of Section 5.6 |

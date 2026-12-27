@@ -48,14 +48,20 @@ frag("v8_tab6b", "llrrrrrl", ["Representation", "Target", "Single", "Multi", "Ch
      rows, "results/mt_bootstrap_2d_block168.csv")
 
 s = pd.read_csv(f"{G}/results/settlement_gate_two_stage.csv")
-rows = [[x.model, f1(x.net_rmse), f"{x.bias:+,.1f}", f1(x.DA), f1(x.IMB), f1(x.TOT),
+# The paper's running text names these rows in short form; the table prints the same short form so
+# that the schedule column fits the text block without shrinking the numbers.
+LAB = {"Persistence (frozen at the cutoff)": "Frozen persistence",
+       "Persistence (same hour, previous day)": "Same-hour persistence",
+       "Elia day-ahead forecast (operator reference)": "Elia day-ahead (reference)",
+       "Single-task neural net, with weather": "Single-task net, with weather"}
+rows = [[LAB.get(x.model, x.model), f1(x.net_rmse), f"{x.bias:+,.1f}", f1(x.DA), f1(x.IMB), f1(x.TOT),
          "--" if pd.isna(x.rank_TOT) else str(int(x.rank_TOT)),
          "--" if pd.isna(x.rank_RMSE) else str(int(x.rank_RMSE))] for _, x in s.iterrows()]
 bo = pd.read_csv(f"{G}/results/settlement_boosting.csv").iloc[0]
 rows.insert(6, "\\hline")
 rows.insert(7, ["Gradient boosting, with weather$^{\\dagger}$", f1(bo.net_rmse), f"{bo.bias:+,.1f}",
                 f1(bo.DA), f1(bo.IMB), f1(bo.TOT), "--", "--"])
-frag("v8_tab9", ">{\\raggedright\\arraybackslash}p{5.4cm}rrrrrrr",
+frag("v8_tab9", ">{\\raggedright\\arraybackslash}p{4.0cm}rrrrrrr",
      ["Schedule", "RMSE MW", "Bias MW", "Day-ahead", "Imbalance", "Total", "Rank cost", "Rank RMSE"],
      rows, "results/settlement_gate_two_stage.csv and results/settlement_boosting.csv")
 
@@ -144,19 +150,28 @@ def ramp_frag(name):
     d = pd.read_csv(f"{G}/results/ramp_cost_denominator.csv")
     order = ["Persistence frozen", "Persistence lag24", "Ridge with weather", "Ridge no weather",
              "Single-task neural", "Multi-task"]
+    # Table 9's note ties these columns to that table's imbalance term, so the rows carry the same
+    # names here as they do there. The keys above stay as the result file writes them.
+    lab = {"Persistence frozen": "Frozen persistence",
+           "Persistence lag24": "Same-hour persistence",
+           "Ridge with weather": "Ridge, with weather",
+           "Ridge no weather": "Ridge, no weather",
+           "Single-task neural": "Single-task net, with weather",
+           "Multi-task": "Multi-task net, with weather"}
     d = d.set_index("model").loc[order]
     rows = []
     for m, r in d.iterrows():
         for reg, suf in (("ramp", "ramp"), ("calm", "nonramp")):
-            rows.append([m if reg == "ramp" else "", reg,
+            rows.append([lab[m] if reg == "ramp" else "", reg,
                          f"{int(r[suf + '_hours']):,}",
                          f"{r[suf + '_mean_abs_spread']:.1f}",
                          f"{r[suf + '_spread_sd']:.1f}",
                          f"{r[suf + '_mean_abs_error']:,.1f}",
                          f"{r[suf + '_MEUR']:,.1f}",
                          f"{r[suf + '_EUR_per_MWh']:.2f}"])
-    frag(name, "llrrrrrr", ["Schedule", "Regime", "Hours", "Mean abs spread", "Spread sd",
-                            "Mean abs error", "Imbalance cost", "Cost per MWh"], rows,
+    frag(name, ">{\\raggedright\\arraybackslash}p{3.6cm}lrrrrrr",
+         ["Schedule", "Regime", "Hours", "Mean spread", "Spread sd",
+                            "Mean error", "Cost MEUR", "EUR/MWh"], rows,
          "results/ramp_cost_denominator.csv")
 
 
