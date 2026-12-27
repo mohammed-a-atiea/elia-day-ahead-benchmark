@@ -66,14 +66,19 @@ frag("v8_tab9", ">{\\raggedright\\arraybackslash}p{4.0cm}rrrrrrr",
      rows, "results/settlement_gate_two_stage.csv and results/settlement_boosting.csv")
 
 g = pd.read_csv(f"{G}/results/settlement_regimes.csv")
+dec = pd.read_csv(f"{G}/results/settlement_regimes_decomp.csv")
+DEC = {(r.regime, r.model): (r.systematic_MEUR, r.covariance_MEUR) for _, r in dec.iterrows()}
+REGMAP = {"negative-spread months": "negative", "positive-spread months": "positive"}
 rows = []
 for reg in ["negative-spread months", "positive-spread months"]:
     d = g[g.regime == reg].sort_values("tot_meur")
-    rows.append(["\\emph{%s: %.0f h, mean spread %+.2f EUR/MWh}" % (reg, d.hours.iloc[0], d.mean_spread.iloc[0]), "", "", ""])
+    rows.append(["\\multicolumn{6}{l}{\\emph{%s: %.0f h, mean spread %+.2f EUR/MWh}}" % (reg, d.hours.iloc[0], d.mean_spread.iloc[0])])
     for _, x in d.iterrows():
-        rows.append(["\\quad " + x.model, f1(x.rmse), f1(x.spread_cost), f1(x.tot_meur)])
-frag("v8_tab_regimes", ">{\\raggedright\\arraybackslash}p{6.4cm}rrr",
-     ["Schedule", "RMSE MW", "Spread-priced MEUR", "Total MEUR"], rows, "results/settlement_regimes.csv")
+        sysm, dem = DEC[(REGMAP[reg], x.model)]
+        rows.append(["\\quad " + x.model, f1(x.rmse), f"{sysm:+,.1f}", f"{dem:+,.1f}", f1(x.spread_cost), f1(x.tot_meur)])
+frag("v8_tab_regimes", ">{\\raggedright\\arraybackslash}p{4.0cm}rrrrr",
+     ["Schedule", "RMSE MW", "Bias part", "Demeaned part", "Spread-priced MEUR", "Total MEUR"], rows,
+     "results/settlement_regimes.csv and results/settlement_regimes_decomp.csv")
 
 r_ = pd.read_csv(f"{G}/results/spatial_wind_ridge_union.csv")
 n_ = pd.read_csv(f"{G}/results/spatial_wind_nn_union.csv")

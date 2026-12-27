@@ -67,7 +67,7 @@ delta = act - s
 da_term = (s * dap.values[ok]).sum() / 1e6
 imb_s = (delta * imb.values[ok]).sum() / 1e6
 print("hours %d  RMSE %.1f  bias %+.1f  DA %.1f  IMB %.1f  TOT %.1f" % (
-    ok.sum(), np.sqrt(np.mean(delta ** 2)), np.mean(s - act), da_term, imb_s, da_term + imb_s))
+    ok.sum(), np.sqrt(np.mean(delta ** 2)), np.mean(act - s), da_term, imb_s, da_term + imb_s))
 pd.DataFrame([dict(model="Gradient boosting, with weather", net_rmse=float(np.sqrt(np.mean(delta ** 2))),
-                   bias=float(np.mean(s - act)), DA=float(da_term), IMB=float(imb_s),
+                   bias=float(np.mean(act - s)), DA=float(da_term), IMB=float(imb_s),
                    TOT=float(da_term + imb_s))]).to_csv(f"{G}/results/settlement_boosting.csv", index=False)

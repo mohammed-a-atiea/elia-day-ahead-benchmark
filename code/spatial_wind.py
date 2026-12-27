@@ -25,14 +25,17 @@ blk = lambda k: [f"{k}_{s}" for s in ["L0","L1","L2","L24","L48","L168","r24mean
 mask = lambda a, b: ((F.delivery_day >= a) & (F.delivery_day <= b)).mask if False else ((F.delivery_day >= a) & (F.delivery_day <= b)).values
 pts = ["offshore_51.50_3.00", "offshore_51.50_2.60", "onshore_51.05_3.72", "onshore_50.45_4.85"]
 for name in pts:
-    rows = {}
+    per_run = {}
     for line in open(f"{G}/data/spatial/{name}.jsonl"):
         r = json.loads(line)
-        d = pd.Timestamp(r["run"]) + pd.Timedelta(days=1)
-        for h in range(24):
-            rows[d + pd.Timedelta(hours=h)] = r["wind_speed_100m"][24 + h]
-    s = pd.Series(rows); s.index = pd.to_datetime(s.index, utc=True)
-    F[name] = s.reindex(pd.to_datetime(F.ts, utc=True)).values
+        per_run[pd.Timestamp(r["run"]).date()] = pd.Series(
+            r["wind_speed_100m"], index=pd.to_datetime(r["time"], utc=True))
+    _tsu = pd.to_datetime(F.ts, utc=True)
+    _loc = pd.Series(_tsu).dt.tz_convert("Europe/Brussels")
+    # calendar arithmetic on the local date, so a daylight-saving transition cannot shift it
+    _prev = _loc.dt.date.map(lambda d: d - pd.Timedelta(days=1))
+    F[name] = [np.nan if per_run.get(p) is None else float(per_run[p].get(t, np.nan))
+               for t, p in zip(_tsu, _prev)]
 print("aligned four extra points; non-null fractions:", [round(float(F[p].notna().mean()), 3) for p in pts])
 cap = pd.read_csv(f"{G}/data/elia_aligned_hourly.csv", index_col=0, parse_dates=True)
 cap.index = pd.to_datetime(cap.index, utc=True)
@@ -62,6 +65,7 @@ if CLEAN:
     print("clean mode: %d test hours dropped, %d kept" % (int((mask(*TEST) & F.nwp_ok.values & cov & _mis).sum()), int(te.sum())))
 y = F.y_wind.values
 rows = []
+PRED = {"ytrue": y[te]}
 for name, cols in VAR.items():
     X = F[BLOCKS + cols].values
     best = None
@@ -70,9 +74,11 @@ for name, cols in VAR.items():
         e = np.sqrt(np.mean((y[va] - r.predict(X[va])) ** 2))
         if best is None or e < best[0]: best = (e, a, r)
     p = best[2].predict(X[te])
+    PRED[name] = p
     rows.append(dict(variant=name, alpha=best[1], rmse=float(np.sqrt(np.mean((y[te] - p) ** 2))),
                      n_feat=len(BLOCKS + cols)))
 R = pd.DataFrame(rows)
 R["delta_vs_centroid"] = R.rmse - R.loc[R.variant == "centroid", "rmse"].iloc[0]
 print(R.round(1).to_string(index=False))
 R.to_csv(f"{G}/results/spatial_wind_ridge_" + DESIGN + ("_clean" if CLEAN else "") + ".csv", index=False)
+np.savez(f"{G}/results/spatial_preds_ridge_" + DESIGN + ("_clean" if CLEAN else "") + ".npz", **PRED)

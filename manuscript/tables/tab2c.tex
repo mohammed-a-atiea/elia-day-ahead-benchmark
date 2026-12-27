@@ -4,7 +4,7 @@
 \textbf{Feature family} & \textbf{Interval the timestamp labels} & \textbf{Interval ends} & \textbf{Available by} & \textbf{Source publication} & \textbf{Margin to the 12:00 gate} \\
 \hline
 Calendar terms & the delivery hour & the end of that hour & in advance & none, fixed calendar & always available \\
-Levels of the target series & the interval labelled 10:00 local & 11:00 local & the end of the interval & Elia measured series, published daily; load refreshed mid-morning, wind and solar the previous day & 1 h at the interval, longer at the product, see the note \\
+Levels of the target series & the interval labelled 10:00 local & 11:00 local & the end of the interval & Elia measured series, published daily; load refreshed mid-morning, wind and solar the previous day & 1 h at the interval; the daily product itself is published after the gate, see the note \\
 Rolling statistics of the target series & windows ending at 10:00 local & 11:00 local & the end of the interval & as above & as above \\
 Archived weather fields & the delivery hour & the end of that hour & 4 to 6 h after the 00Z run & Open-Meteo single-runs archive & 4 to 7 h \\
 Derived weather features & the delivery hour & the end of that hour & as the fields they come from & the same run & 4 to 7 h \\

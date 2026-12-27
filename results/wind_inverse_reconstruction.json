@@ -1,0 +1,12 @@
+{
+ "hours": 53185,
+ "negative_power_hours": 0,
+ "zero_power_hours": 1,
+ "above_nameplate_hours": 0,
+ "above_nameplate_max_ratio": 0.8890270319014427,
+ "inverse_max_speed_ms": 11.546090969944858,
+ "inverse_min_speed_ms": 2.9999999999999996,
+ "residual_max_abs_mw": 3.325500985695839e-12,
+ "residual_rmse_mw": 8.63359459266102e-13,
+ "residual_nonzero_hours": 0
+}

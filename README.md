@@ -85,6 +85,10 @@ appears somewhere a reader can find it.
 | `results/mt_gate_rescored.csv` | `code/rescore_phys.py` | the multi-task grid rescored against the target units the paper reports | Tables 5, 5b, 6 |
 | `results/spatial_wind_ridge_union.csv` | `code/spatial_wind.py` | spatial wind input, ridge arms | Table 11 |
 | `results/spatial_wind_nn_union.csv` | `code/spatial_wind_nn.py` | neural confirmation of the spatial wind result, same net and budget | Table 11 |
+| `results/spatial_bootstrap.csv` | `code/spatial_bootstrap.py` | paired seed and moving-block intervals for the spatial wind differences | the spatial paragraph of Section 5.7 |
+| `results/spatial_preds_*.npz` | `code/spatial_wind.py`, `code/spatial_wind_nn.py` | the test-period predictions the spatial bootstrap resamples | `code/spatial_bootstrap.py` |
+| `results/wind_inverse_reconstruction.json` | `code/wind_inverse_reconstruction.py` | observed power through the curve and back, with the domain counts | the reconstruction sentence of Section 5.2 |
+| `results/settlement_regimes_decomp.csv` | `code/regimes_decomp.py` | bias part and demeaned part of the schedule-dependent term by regime | Table 12 |
 | `results/weather_controls.csv` | `code/weather_controls.py` | lagged and target-hour observed weather controls on the short window | Figure 4 |
 | `results/baselines_gate_*.csv`, `results/test_preds_gate_*.csv` | `code/run_baselines.py` | single-target baselines at the gate-closure origin | the gate-closure arms the settlement scripts read |
 | `results/qh_gate.csv`, `results/qh_gate_decomp.csv` | `code/qh_gate.py` | quarter-hourly sensitivity at the gate-closure origin, single imbalance price | the quarter-hourly paragraph of Section 5.6 |
@@ -116,9 +120,9 @@ numpy 2.2.6, pandas 2.3.3, scikit-learn 1.7.2, matplotlib 3.10.9). scikit-learn 
 although the other eleven can.
 ```
 
-The manuscript source and the PDF built from it are in `manuscript/`: `main.tex`, the fragments in
-`manuscript/tables/`, the figures in `manuscript/figures/`, and `main.pdf`, which is the file built
-from that source. The table and figure scripts write their output into `manuscript/tables/`
+The manuscript source is in `manuscript/`: `main.tex`, the fragments in
+`manuscript/tables/`, the figures in `manuscript/figures/`, and `BUILD.md`, which gives the build
+command. The built PDF is not in the tree. The table and figure scripts write their output into `manuscript/tables/`
 and `manuscript/figures/`, which they create if absent, so a fresh clone regenerates the fragments
 and figures without editing anything. The build is `pdflatex` twice, single column, with no
 shell-escape or external tool requirement.

@@ -202,7 +202,7 @@ def t2c():
          "none, fixed calendar", "always available"],
         ["Levels of the target series", "the interval labelled 10:00 local", "11:00 local",
          "the end of the interval", "Elia measured series, published daily; load refreshed "
-         "mid-morning, wind and solar the previous day", "1 h at the interval, longer at the product, "
+         "mid-morning, wind and solar the previous day", "1 h at the interval; the daily product itself is published after the gate, "
          "see the note"],
         ["Rolling statistics of the target series", "windows ending at 10:00 local", "11:00 local",
          "the end of the interval", "as above", "as above"],

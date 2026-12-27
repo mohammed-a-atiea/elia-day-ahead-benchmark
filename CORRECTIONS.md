@@ -183,7 +183,7 @@ them to results/feasibility.json and reproduces all three exactly, so the values
 
 Section 5.6 described Elia's wind and photovoltaic forecast as being at "the same clock hour as our
 anchor". It is the 11:00 vintage and the anchor is the interval labelled 10:00, and the load forecast is
-the 18:00 vintage. The operator's products are issued one and six hours after the last interval the models
+the 18:00 vintage. The operator's products are issued one and eight hours after the last interval the models
 read, so every target gives the operator an information advantage and no accuracy comparison against that
 row is at parity. The paragraph, the abstract and the docstring of code/build_elia_reference.py are
 corrected.
@@ -201,7 +201,8 @@ new numbers; nothing already published changes.
   verification: Elia's measured series are published daily, load refreshed through the mid-morning of
   the following day and wind and solar the previous day; near-real-time series exist at five-minute
   resolution with a lag of 12 to 45 minutes and are not used here; the weather run is available four
-  to six hours after 00Z, leaving an eleven-hour margin.
+  to six hours after 00Z, which leaves a margin of four to seven hours to the gate, four to six
+  in summer and five to seven in winter.
 - Table 10 puts ramp and calm hours side by side for each schedule. `ramp_cost_denominator.py` now
   also writes the hours, the mean absolute spread, its standard deviation and the mean absolute error
   for each regime, and the table is generated from that file.
@@ -242,3 +243,99 @@ number changes.
 - Four floats appeared before the sentence that cites them: Tables 2b and 2c, Table 5b (cited only
   from another table's note) and Table 6c. Each now has a citation in the running text ahead of the
   float, and Figure 8 is moved below the paragraph that discusses it.
+
+## V19 to V23
+
+Five rounds of correction against referee reports. One line per change, each checked against the
+build it describes.
+
+- Tercile decomposition: Section 5.2 prints 4,471 hours with an envelope above 500 MW, terciles of
+  1,490, 1,490 and 1,491 hours and gains of 43.5, 125.9 and 229.2 MW, the values
+  `tercile_decomposition.py` produces; the earlier counts of 1,489, 1,493 and 1,488 and the 272 MW
+  gain could not be reproduced from the tree and are superseded by the entry above.
+- Bias convention: Table 9's bias is the mean of realised minus scheduled net load, so a positive
+  value means the schedule is short, and the seven schedules of `settlement_gate.py` were re-signed
+  to that convention.
+- Boosting bias: `settle_boosting.py` still computed the mean the other way round, so Table 9
+  printed minus 147.2 for the boosting row while the other seven had flipped. The script now
+  computes realised minus scheduled and the row prints plus 147.2. No sentence quoted the boosting
+  bias, so no claim moved with it.
+- Figure 5's ratio: the caption gives the block maximum as 0.860 of the capacity installed at the
+  hour and the full-record maximum as 0.889, replacing a single 0.838 that matched neither.
+- Table 9's note: the deviation convention is cited to Section 4.8, where it is defined, and not to
+  Section 4.5, which is hyperparameters.
+- Weather margin: Table 2c's weather rows give the margin to the gate as four to seven hours, four
+  to six in summer and five to seven in winter. This log's earlier "eleven-hour margin" was wrong
+  and is corrected in the entry above.
+- Equivalence claim: the sentence is scoped to the four schedules it is true of and names them, and
+  the largest point difference among them is 16.1 million euro, 0.22 per cent. An earlier version
+  said 9.8, which is the single-task network against the multi-task net and not the largest gap
+  among those four. The four are labelled "the four non-persistence schedules", because one of them
+  reads no weather block and "weather-driven" contradicted the list it introduced.
+- Table 8's ramp row: the p99 of the signed hourly net-load change is 1,372 MW/h, and the row's
+  denominator is the 53,184 hours with a defined change.
+- Section 5.3's hour set: the tercile sentence states its own denominator, 4,471 hours with an
+  envelope above 500 MW taken from the assembled file, a subset of the 4,683 daylight hours with an
+  envelope above 100 MW that Figure 5 plots.
+- Table 5b's note: the seed spread quoted beside the wind changes is 224.3 MW on the long-window
+  perceptron arm and 36.4 on the short-window arm, the standard deviation of the paired per-seed
+  change, the convention of Table 6's Seed sd column.
+- Section 4.6.1's windows: the offshore exceedance is 16 hours in one October 2020 episode on the
+  assembled file, and the per-component register check on the raw Elia publication gives 30 hours
+  offshore at most 17.2 per cent over on 8 May 2019, 157 hours for Flanders/Elia at most 2.52 times
+  over the eight days to 1 March 2018, 3 hours for Wallonia/Elia and one for Flanders/Dso, with the
+  register stepping up the same day or the next in each case.
+- Widest-interval scoping: the widest interval among the 21 pairs that exclude perfect foresight is
+  named (same-hour persistence against ridge without weather, minus 17.1 million euro,
+  [-141.7, 72.6]) beside the widest in the table overall (ridge without weather against perfect
+  foresight, [25.4, 307.7]), so the 16.1 million euro point is not read as the widest difference in
+  cost.
+- Settlement file sign: `settlement_gate.py` writes the same bias convention as the rest of the
+  paper, and `results/settlement_gate.csv` carries eight rows, including the frozen-persistence arm,
+  with schedule names that join to `settlement_gate_two_stage.csv` row for row.
+- Fragment count: `main.tex` inputs nineteen table fragments, which is the number the
+  data-availability paragraph states.
+- `tables/v8_tab12.tex`: the quarter-hourly settlement table from an earlier version is still
+  generated and shipped, and the README producer table now says that it is not part of the paper.
+- Frozen-persistence decomposition: Section 5.8 and Table 12 print the bias part and the demeaned
+  part of the schedule-dependent term, and the two add to the printed total for every row. The paper
+  no longer says frozen persistence's cost is dominated by its bias: the demeaned part is the larger
+  of the two for every schedule in both regimes, and the demeaned part is described as a sum of
+  centred products rather than as a covariance.
+- Spatial vintage: `spatial_wind.py` and `spatial_wind_nn.py` read each delivery hour from the 00Z
+  run of the previous local day, with the mapping made on the local date so that a daylight-saving
+  transition cannot shift it, and every one of the 9,361 test hours and 4,799 training hours is
+  covered. The gains are 205.9 MW for ridge and 279.9 for the network; the earlier 204.8 and 275.6
+  came from an alignment keyed to the UTC date of the run, which read a staler run in 626 hours and
+  lost one hour at the March transition.
+- Spatial intervals: `spatial_bootstrap.py` writes paired seed and moving-block intervals for the
+  spatial differences to `results/spatial_bootstrap.csv`; the five-point gain is 205.9 MW with a
+  block interval of [-227.6, -184.0] for ridge and 279.9 with [-303.8, -253.4] for the network.
+- Wind inverse reconstruction: `wind_inverse_reconstruction.py` takes observed power through the
+  curve and back and writes the residual and the domain counts to
+  `results/wind_inverse_reconstruction.json`; the residual is at most 3.3e-12 MW over 53,185 hours,
+  no hour is negative, one is zero-output, and none exceeds nameplate.
+- Gate feasibility: Section 4.1 and the notes to Tables 4 and 9 mark the 24-hour persistence row as
+  retrospective and name the 168-hour seasonal naive, which is available at every delivery hour, as
+  the feasible reference; Section 5.1 gives the learners' skill against that reference as well as
+  against the 24-hour row.
+- Operator row: Section 5.6, the Table 9 caption and the abstract state that the 18:00 load vintage
+  is issued six hours after the gate, so the operator's net-load schedule is not gate-feasible and
+  its cost rank is illustrative.
+- Section 4.8's extracts: the test-period extract runs 23 hours past the block rather than a day, and
+  the Validated-status filter applies to the imbalance extract only, since the day-ahead series comes
+  from the ENTSO-E A44 export and carries no Elia quality status.
+- Section 4.6.1's capacity: the capacity the models read is the monthly register interpolated between
+  samples, as Section 3 states, and the sentence that called it a same-timestamp lookup is
+  corrected.
+- Table 2c's product row: the margin cell says that the daily product is published after the gate,
+  which is what the table's note already conceded.
+- Section 7's price history: the archive's exported day-ahead series begins on 1 January 2025, which
+  is why no earlier spread can be computed from it; the source series is longer, and a replication
+  would need schedules for those hours as well as prices.
+- Novelty: the contribution sentence is hedged to "to our knowledge".
+- README: the claim that the tree ships `main.pdf` is removed, because it does not; the producer
+  table gains rows for `spatial_bootstrap.py`, the spatial prediction archives,
+  `wind_inverse_reconstruction.py` and `settlement_regimes_decomp.csv`.
+- This log: "one and six hours" for the operator's products becomes "one and eight", matching the
+  manuscript's arithmetic.

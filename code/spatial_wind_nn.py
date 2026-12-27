@@ -16,12 +16,17 @@ blk = lambda k: [f"{k}_{s}" for s in ["L0","L1","L2","L24","L48","L168","r24mean
 mask = lambda a, b: ((F.delivery_day >= a) & (F.delivery_day <= b)).values
 pts = ["offshore_51.50_3.00", "offshore_51.50_2.60", "onshore_51.05_3.72", "onshore_50.45_4.85"]
 for name in pts:
-    rows = {}
+    per_run = {}
     for line in open(f"{G}/data/spatial/{name}.jsonl"):
-        r = json.loads(line); d = pd.Timestamp(r["run"]) + pd.Timedelta(days=1)
-        for h in range(24): rows[d + pd.Timedelta(hours=h)] = r["wind_speed_100m"][24 + h]
-    s = pd.Series(rows); s.index = pd.to_datetime(s.index, utc=True)
-    F[name] = s.reindex(pd.to_datetime(F.ts, utc=True)).values
+        r = json.loads(line)
+        per_run[pd.Timestamp(r["run"]).date()] = pd.Series(
+            r["wind_speed_100m"], index=pd.to_datetime(r["time"], utc=True))
+    _tsu = pd.to_datetime(F.ts, utc=True)
+    _loc = pd.Series(_tsu).dt.tz_convert("Europe/Brussels")
+    # calendar arithmetic on the local date, so a daylight-saving transition cannot shift it
+    _prev = _loc.dt.date.map(lambda d: d - pd.Timedelta(days=1))
+    F[name] = [np.nan if per_run.get(p) is None else float(per_run[p].get(t, np.nan))
+               for t, p in zip(_tsu, _prev)]
 cap = pd.read_csv(f"{G}/data/elia_aligned_hourly.csv", index_col=0, parse_dates=True)
 cap.index = pd.to_datetime(cap.index, utc=True); ts = pd.to_datetime(F.ts, utc=True)
 off = cap["cap_wind_off_mw"].reindex(ts).values; on = cap["cap_wind_on_mw"].reindex(ts).values
@@ -69,18 +74,23 @@ def train_net(Xtr, Ytr, Xva, Yva, seed):
     W1, b1, W2, b2, W3, b3 = best[1]
     return lambda X: np.tanh(np.tanh(X @ W1 + b1) @ W2 + b2) @ W3 + b3
 rows = []
+PRED = {"ytrue": y[te]}
 for name, cols in VAR.items():
     X = F[BLOCKS + cols].values
     xs = StandardScaler().fit(X[tr]); ys = StandardScaler().fit(y[tr][:, None])
     r = []
+    P = []
     for sd in range(10):
         net = train_net(xs.transform(X[tr]), ys.transform(y[tr][:, None]),
                         xs.transform(X[va]), ys.transform(y[va][:, None]), sd)
         p = ys.inverse_transform(net(xs.transform(X[te])))[:, 0]
         r.append(np.sqrt(np.mean((y[te] - p) ** 2)))
+        P.append(p)
+    PRED[name] = np.array(P)
     rows.append(dict(variant=name, rmse_mean=float(np.mean(r)), rmse_sd=float(np.std(r)),
                      best=float(np.min(r)), worst=float(np.max(r))))
     print(name, rows[-1], flush=True)
 R = pd.DataFrame(rows); R["delta_vs_centroid"] = R.rmse_mean - R.loc[R.variant == "centroid", "rmse_mean"].iloc[0]
 print(R.round(1).to_string(index=False))
+np.savez(f"{G}/results/spatial_preds_nn_" + DESIGN + ("_clean" if CLEAN else "") + ".npz", **PRED)
 R.to_csv(f"{G}/results/spatial_wind_nn_" + DESIGN + ("_clean" if CLEAN else "") + ".csv", index=False)
