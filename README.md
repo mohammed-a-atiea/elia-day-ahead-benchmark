@@ -46,6 +46,7 @@ not superseded.
 | Table 11, spatial input | `code/tables_v8.py` | `results/spatial_wind_ridge_union.csv`, `results/spatial_wind_nn_union.csv` |
 | Table 12, spread regimes | `code/tables_v8.py` | `results/settlement_regimes.csv` |
 | Table 12b, rank correlation by regime | `code/table11b.py` | `results/settlement_regimes.csv` |
+| not part of the paper: `v8_tab12.tex`, the quarter-hourly settlement table from an earlier version | `code/tables_v8.py` | `results/qh_gate.csv` |
 
 `code/tables.py` also writes `tab4_earlier.tex` and `tab7_earlier.tex`, the earlier pipeline's
 versions of Tables 4 and 7. The paper does not use them; its Tables 4 and 7 are the ones

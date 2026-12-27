@@ -1,7 +1,8 @@
 comparison,diff_meur,lo,hi,resolved
-Persistence (lag 24 h) minus Perfect foresight,299.96429348262495,211.73912714982185,393.4235411122918,yes
-"Ridge, no weather (long window) minus Perfect foresight",539.8024122814036,372.6914400297857,749.6824831657331,yes
-"Ridge, with weather (short window) minus Perfect foresight",188.90623749280755,73.59729948260618,339.89868133656853,yes
+Persistence (frozen at the cutoff) minus Perfect foresight,923.7282328671748,665.6238250261306,1182.7333441553596,yes
+"Persistence (same hour, previous day) minus Perfect foresight",299.96429348262495,211.73912714982185,393.4235411122918,yes
+"Ridge, no weather minus Perfect foresight",539.8024122814036,372.6914400297857,749.6824831657331,yes
+"Ridge, with weather minus Perfect foresight",188.90623749280755,73.59729948260618,339.89868133656853,yes
 "Multi-task net, with weather minus Perfect foresight",280.16125483292234,130.65048599868896,463.44637652582196,yes
 "Single-task neural net, with weather minus Perfect foresight",217.6055148842425,71.58521072385291,403.88064562729426,yes
 Elia day-ahead forecast (operator reference) minus Perfect foresight,178.98837914920134,85.21597296830846,292.3038617945419,yes

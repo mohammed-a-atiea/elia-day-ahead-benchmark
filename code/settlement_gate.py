@@ -41,9 +41,10 @@ print("price coverage %d of %d test hours" % (price.notna().sum(), len(base)))
 base = base[price.notna()]; price = price.dropna()
 
 MODELS = {
-    "Persistence (lag 24 h)": "any|Persistence_old",
-    "Ridge, no weather (long window)": "long|Ridge_nowx",
-    "Ridge, with weather (short window)": "short|Ridge_nwp",
+    "Persistence (frozen at the cutoff)": "any|Persistence_new",
+    "Persistence (same hour, previous day)": "any|Persistence_old",
+    "Ridge, no weather": "long|Ridge_nowx",
+    "Ridge, with weather": "short|Ridge_nwp",
     "Multi-task net, with weather": "numpy_multi",
     "Single-task neural net, with weather": "numpy_single",
     "Elia day-ahead forecast (operator reference)": "elia",
