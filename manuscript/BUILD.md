@@ -45,6 +45,13 @@ checks that mapping against the tree. The figures come from `code/fig1_v8.py`, `
 the results have changed: the build reads the fragments and the figures as they are and does not
 produce them.
 
+## One figure file is not byte-reproducible
+
+`figures/fig0_framework.png` is the file the paper uses, and it is reproducible. The SVG beside it is
+not: matplotlib writes a random clip-path identifier into the SVG on every run, so the file changes
+byte for byte each time even though the drawing does not. It is regenerated rather than reproduced,
+and should not be held to a hash. Nothing in the paper reads it.
+
 ## What is not in the tree
 
 The built PDF is not committed, so the repository carries the source and not the output. Neither is

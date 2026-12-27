@@ -1,8 +1,10 @@
 __pycache__/
 *.py[cod]
 
-# not redistributed, see README "What is not included"
-data/raw/
+# not redistributed, see README "What is in the tree, and what is not"
+data/raw/*
+# except the Elia day-ahead forecast pulls, which the operator reference needs to run offline
+!data/raw/elia_forecast/
 
 # intermediate predictions written by the earlier steps, not shipped
 results/preds.pkl

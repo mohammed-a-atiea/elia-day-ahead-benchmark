@@ -38,8 +38,17 @@ def fetch(dataset, select, where, name):
         return pd.read_csv(path)
     query = urllib.parse.urlencode({"delimiter": ",", "select": select, "where": where})
     url = (BASE % dataset) + "?" + query
-    with urllib.request.urlopen(url, timeout=600) as r:
-        blob = r.read()
+    try:
+        with urllib.request.urlopen(url, timeout=600) as r:
+            blob = r.read()
+    except Exception as exc:
+        raise SystemExit(
+            "data/raw/elia_forecast/%s is absent and the Elia API could not be reached (%s).\n"
+            "The operator reference is built from the cached Elia pulls, which this archive ships;\n"
+            "nothing else in the pipeline needs the network. Restore the file, or fetch it from\n"
+            "the Elia open-data API and save the CSV response at data/raw/elia_forecast/%s:\n"
+            "  dataset %s, select \"%s\", where \"%s\"\n"
+            % (name, exc, name, dataset, select, where))
     open(path, "wb").write(blob)
     print("fetched", name, len(blob), "bytes", flush=True)
     return pd.read_csv(path)

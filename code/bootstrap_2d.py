@@ -67,6 +67,7 @@ for st in ["raw", "raw_nwp", "phys", "phys_nwp"]:
 # The interaction between the two representations on the photovoltaic target: the per-seed paired
 # difference in squared error (multi minus single) in the physics representation less the same
 # quantity in the raw one.
+irows = []
 for pa, pb in [("phys", "raw"), ("phys_nwp", "raw_nwp")]:
     if pa not in D or pb not in D:
         continue
@@ -82,14 +83,16 @@ for pa, pb in [("phys", "raw"), ("phys_nwp", "raw_nwp")]:
         bi_both[b] = di[sd][:, idx[:nh_i]].mean()
     qi = lambda a: (float(np.percentile(a, 2.5)), float(np.percentile(a, 97.5)))
     neg = int((di.mean(axis=1) < 0).sum())
-    pd.DataFrame([dict(pair=f"{pa} minus {pb}", interaction_mse=float(di.mean()),
-                       both_lo=qi(bi_both)[0], both_hi=qi(bi_both)[1],
-                       seed_lo=qi(bi_seed)[0], seed_hi=qi(bi_seed)[1], seeds_negative=neg,
-                       seeds=int(ns_i), block=int(BLOCK), draws=int(B))]).to_csv(
-        f"{G}/results/mt_interaction_block{BLOCK}.csv", mode="a",
-        header=not os.path.exists(f"{G}/results/mt_interaction_block{BLOCK}.csv"), index=False)
+    irows.append(dict(pair=f"{pa} minus {pb}", interaction_mse=float(di.mean()),
+                      both_lo=qi(bi_both)[0], both_hi=qi(bi_both)[1],
+                      seed_lo=qi(bi_seed)[0], seed_hi=qi(bi_seed)[1], seeds_negative=neg,
+                      seeds=int(ns_i), block=int(BLOCK), draws=int(B)))
     print("interaction %s minus %s: %.1f  both %s  seed %s  negative in %d of %d" % (
         pa, pb, di.mean(), qi(bi_both), qi(bi_seed), neg, ns_i))
+# One write, replacing whatever was there: the file is a function of this run and nothing else, so
+# two consecutive runs give byte-identical output.
+if irows:
+    pd.DataFrame(irows).to_csv(f"{G}/results/mt_interaction_block{BLOCK}.csv", index=False)
 R = pd.DataFrame(rows)
 R["seed_share"] = R.var_seed / (R.var_seed + R.var_time)
 pd.set_option("display.width", 250)

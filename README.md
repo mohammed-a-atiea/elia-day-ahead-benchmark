@@ -117,7 +117,9 @@ shell-escape or external tool requirement.
 In: the scripts above, the result files every table is generated from, the multi-task prediction
 arrays under `results/mt_preds/` that the bootstrap reads, the feature file and the assembled hourly
 file, the price extracts, the single-runs forecast archive `data/nwp_gate.csv` with its request log
-`data/nwp_gate_provenance.jsonl`, and the correction log.
+`data/nwp_gate_provenance.jsonl`, the Elia day-ahead forecast pulls under `data/raw/elia_forecast/`
+that `build_elia_reference.py` reads so the operator reference builds with no network, and the
+correction log.
 
 Out: the four raw quarter-hourly Elia measurement extracts. They are large and are redistributed by
 Elia under its own licence, so they are not shipped. The assembled hourly file
