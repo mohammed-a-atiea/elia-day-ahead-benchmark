@@ -4,7 +4,7 @@ Manuscript: "What day-ahead forecasting is worth: an open benchmark for solar, w
 Belgian grid, and why the model matters less than the forecast".
 
 Repository: https://github.com/mohammed-a-atiea/elia-day-ahead-benchmark (public). This archive holds
-97 entries: 92 files and 5 directories. A DOI will be minted when the archive is deposited with
+99 entries: 94 files and 5 directories. A DOI will be minted when the archive is deposited with
 Zenodo; until then the repository URL is the stable pointer.
 
 This archive contains the code that produced every number, table and figure in the manuscript, the
@@ -37,6 +37,8 @@ recurrent layer written directly in NumPy as well (gru_np.py), with its analytic
 against finite differences before use.
 
 ## Licence and redistribution
+
+Project code is licensed under MIT (see LICENSE-CODE); project data, result tables and figures are released under CC BY 4.0 (see LICENSE). The third-party material described below remains governed by its stated terms, including the Elia Open Data Licence, Open-Meteo licence and attribution, and ENTSO-E source terms.
 
 Elia measurements and prices are published under the Elia Open Data Licence: datasets ods001 (load),
 ods031 (wind), ods032 and its continuation ods209 (solar), ods134 (imbalance prices) and the monitored
