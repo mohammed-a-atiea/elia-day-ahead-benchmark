@@ -6,8 +6,8 @@ version, so that an entry here means the change is in the document rather than i
 
 ## V4 to V7
 
-These rounds corrected the first draft against a reviewer report. The corrections that survived
-into V8 are:
+These rounds corrected the first draft against the comments it drew before submission. The
+corrections that survived into V8 are:
 
 - The weather input was described as a previous-runs archive; it is a forecast product, and later
   a named single run of the ECMWF IFS model, read at lead times of 12 to 35 hours.
