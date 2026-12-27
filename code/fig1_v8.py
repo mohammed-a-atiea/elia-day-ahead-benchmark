@@ -1,5 +1,7 @@
 """Figure 1 at the V8 origin: no quantile model, gradient boosting named."""
 import os
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+G = _ROOT
 FIGURES = f"{G}/manuscript/figures"
 os.makedirs(FIGURES, exist_ok=True)
 import matplotlib
