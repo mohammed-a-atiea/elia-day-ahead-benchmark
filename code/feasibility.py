@@ -27,6 +27,15 @@ out["pv_max_mw"] = float(df["pv_mw"].max())
 out["pv_capacity_last_mw"] = float(df["cap_pv_mw"].iloc[-1])
 out["pv_max_fraction_of_capacity"] = round(float((df["pv_mw"] / df["cap_pv_mw"]).max()), 3)
 
+# the index-domain screen of Section 5.5: the same ratio read at the 1 MW threshold that the
+# clear-sky representation uses, before and after the clip at 1.2
+env_pos = env_pv > 1.0
+_idx = (df["pv_mw"] / env_pv)[env_pos]
+out["pv_index_exceedances_env_gt_1mw"] = int((_idx > 1.0).sum())
+out["pv_index_clipped_at_1p2_env_gt_1mw"] = int((_idx > 1.2).sum())
+out["pv_index_max_env_gt_1mw"] = round(float(_idx.max()), 1)
+out["pv_hours_env_gt_1mw"] = int(env_pos.sum())
+
 
 def power_curve(v):
     v = np.asarray(v, float)

@@ -1,22 +1,29 @@
 a,b,diff_MEUR,lo,hi,resolved
-Persistence (frozen at the cutoff),"Single-task neural net, with weather",-62.41047598879488,-148.40100920400482,16.45465308582175,no
-Persistence (frozen at the cutoff),"Ridge, no weather",-60.3553201535295,-199.15765045239257,43.34206957584076,no
-Persistence (frozen at the cutoff),"Multi-task net, with weather",-53.394369327799524,-131.83629106272366,19.718046785434343,no
-Persistence (frozen at the cutoff),"Ridge, with weather",-53.34280730013773,-130.942030042899,19.381229578885264,no
-"Persistence (same hour, previous day)","Single-task neural net, with weather",-24.1884175451949,-102.69113228602525,39.966422335306476,no
-"Persistence (same hour, previous day)","Ridge, no weather",-22.13326170992948,-162.30101408126345,75.38311645405686,no
-"Persistence (same hour, previous day)","Multi-task net, with weather",-15.172310884199552,-82.16595843944692,43.875454433178774,no
-"Persistence (same hour, previous day)","Ridge, with weather",-15.120748856537748,-86.2363294234479,44.747396038368116,no
-"Ridge, with weather","Single-task neural net, with weather",-9.067668688657156,-22.19422551847081,3.421094022382965,no
-"Ridge, with weather","Ridge, no weather",-7.0125128533917565,-86.00253836882177,49.17031095567201,no
-"Ridge, no weather","Single-task neural net, with weather",-2.0551558352654,-53.907722617033,68.58285662277672,no
-"Ridge, with weather","Multi-task net, with weather",-0.05156202766179643,-11.89148971871188,10.772105763871442,no
-"Ridge, no weather","Multi-task net, with weather",6.960950825729968,-51.52932536202904,89.84188858569873,no
-"Single-task neural net, with weather","Multi-task net, with weather",9.01610666099536,-1.131022698781424,22.060631558440857,no
-"Persistence (same hour, previous day)",Persistence (frozen at the cutoff),38.22205844359997,-12.42458193272002,89.58293455263498,no
-Persistence (frozen at the cutoff),Perfect foresight,85.10160596302497,11.764977780422495,165.65858932120437,yes
+Persistence (frozen at the cutoff),"Single-task neural net, with weather",-73.10580518371455,-162.11388176910964,0.31796765709439007,no
+Persistence (frozen at the cutoff),Elia day-ahead forecast (operator reference),-69.96277429351633,-133.6453108376968,-11.136678839123727,yes
+Persistence (frozen at the cutoff),"Multi-task net, with weather",-63.35531426643345,-145.1740428558852,3.949066868435889,no
+Persistence (frozen at the cutoff),"Ridge, no weather",-60.58027341050325,-188.0190064632917,24.2066526850602,no
+Persistence (frozen at the cutoff),"Ridge, with weather",-57.0234833794137,-126.975868550246,3.4773246474678325,no
+"Persistence (same hour, previous day)","Single-task neural net, with weather",-29.657256211764544,-113.05650560517157,37.583215491347204,no
+"Persistence (same hour, previous day)",Elia day-ahead forecast (operator reference),-26.514225321566336,-75.217584058515,19.688928881696633,no
+"Persistence (same hour, previous day)","Multi-task net, with weather",-19.906765294483446,-93.89435709250854,41.716831281088574,no
+"Persistence (same hour, previous day)","Ridge, no weather",-17.13172443855325,-141.7239070347239,72.580299890453,no
+"Ridge, with weather","Single-task neural net, with weather",-16.082321804300868,-41.51060268029887,2.5735620468631137,no
+"Persistence (same hour, previous day)","Ridge, with weather",-13.574934407463692,-78.67772490484313,42.453508241322005,no
+"Ridge, with weather",Elia day-ahead forecast (operator reference),-12.939290914102648,-49.379799616952425,24.606651583179598,no
+"Ridge, no weather","Single-task neural net, with weather",-12.525531773211315,-53.47668507563501,37.21700585152992,no
+"Ridge, no weather",Elia day-ahead forecast (operator reference),-9.382500883013092,-94.01996729293268,94.21531707935482,no
+"Multi-task net, with weather",Elia day-ahead forecast (operator reference),-6.607460027082897,-50.69880366214447,42.1568484516811,no
+"Ridge, with weather","Multi-task net, with weather",-6.331830887019754,-22.511547809825014,7.189257326063322,no
+"Ridge, with weather","Ridge, no weather",-3.556790031089545,-76.17224824962966,48.958339458029904,no
+"Ridge, no weather","Multi-task net, with weather",-2.7750408559302002,-50.27418485805795,56.62406163151591,no
+"Single-task neural net, with weather",Elia day-ahead forecast (operator reference),3.143030890198211,-46.71551150059882,61.10141584586779,no
+"Single-task neural net, with weather","Multi-task net, with weather",9.750490917281116,0.45291602578461726,21.617114094578064,yes
+"Persistence (same hour, previous day)",Persistence (frozen at the cutoff),43.44854897195001,1.6505501735968786,88.64303995920687,yes
+Persistence (frozen at the cutoff),Perfect foresight,79.87511543467495,12.559811491111828,151.0884219507374,yes
 "Persistence (same hour, previous day)",Perfect foresight,123.32366440662496,72.48674981260434,179.99461327470223,yes
-"Ridge, with weather",Perfect foresight,138.44441326316272,63.80082123222439,244.92756270214963,yes
-"Multi-task net, with weather",Perfect foresight,138.49597529082448,62.28464751556459,243.1618437385461,yes
-"Ridge, no weather",Perfect foresight,145.45692611655443,23.49631075218799,327.51648512313477,yes
-"Single-task neural net, with weather",Perfect foresight,147.51208195181988,65.62263159237052,264.0440330303869,yes
+"Ridge, with weather",Perfect foresight,136.89859881408864,66.31615840651097,236.85771946783402,yes
+"Ridge, no weather",Perfect foresight,140.4553888451782,25.43381959124093,307.6575766434643,yes
+"Multi-task net, with weather",Perfect foresight,143.23042970110836,63.299637139464174,254.87648974003383,yes
+Elia day-ahead forecast (operator reference),Perfect foresight,149.83788972819133,100.63834235330623,223.45482290209142,yes
+"Single-task neural net, with weather",Perfect foresight,152.9809206183895,68.26549479889042,275.64416924794455,yes

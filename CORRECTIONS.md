@@ -6,8 +6,8 @@ version, so that an entry here means the change is in the document rather than i
 
 ## V4 to V7
 
-These rounds corrected the first draft against the comments it drew before submission. The
-corrections that survived into V8 are:
+These rounds corrected the first draft against the comments it drew before submission. The corrections that survived
+into V8 are:
 
 - The weather input was described as a previous-runs archive; it is a forecast product, and later
   a named single run of the ECMWF IFS model, read at lead times of 12 to 35 hours.
@@ -97,3 +97,93 @@ so that a printed value can be recomputed from the archive rather than taken on 
 The title is not settled. The manuscript carries a placeholder at line 37 of `main.tex`, with three
 candidate titles recorded as comments above it, and the choice is with the author. Everything else
 in this document was checked against the build described above.
+
+## The regime rank correlations before and after the information-set correction
+
+The paper reports, in Section 5.8 and Table 11b, the rank correlation between accuracy and cost
+inside each spread regime. The corrected pipeline gives -0.257 and -0.543 over all six schedules,
++0.300 and -0.300 over the five that exclude frozen persistence, and +0.800 and -0.800 over the four
+that exclude both persistence rows. The earlier pipeline, whose results this file supersedes, gave
+-0.371 and +0.371, +0.100 and -0.100, and +0.400 and -0.400 in the same order. The sign flip the
+section describes is present in both pipelines for every subset that excludes the frozen-persistence
+schedule; with all six rows it is absent after the correction, because that schedule's bias falls
+from 725 and 820 MW to 148 and 291 MW and it moves from last in the positive regime to second.
+Exact two-sided permutation p-values for the corrected values are 0.658 and 0.297, 0.683 and 0.683,
+and 0.333 and 0.333.
+
+## The clear-sky tercile decomposition
+
+The tercile sentence in Section 5.2 now reports values produced by code/tercile_decomposition.py from
+the shipped tree: 4,471 hours with a clear-sky envelope above 500 MW, terciles of 1,490, 1,490 and
+1,491 hours, and megawatt gains of 43.5, 125.9 and 229.2 in the corrected pipeline. The earlier
+version of this paper printed 4,470 hours, terciles of 1,489, 1,493 and 1,488, and gains of 42, 122
+and 272 MW. Those earlier values could not be reproduced from the shipped tree: reconstructing the
+envelope through the feature file gives 4,456 hours and gains of 44.2, 122.9 and 273.9, and taking it
+from the assembled hourly file gives 4,471 hours and 42.6, 122.5 and 273.9 in the earlier pipeline.
+Both reproduce the printed direction and order of magnitude and neither reproduces the printed counts
+exactly, so the printed counts are superseded by the ones the tree can make. The definition now used
+is stated in the sentence itself: terciles of the clear-sky envelope taken from the assembled hourly
+file, in equal thirds of the hours whose envelope exceeds 500 MW.
+
+## The boosting arm of Table 7 was not the arm costed in Table 9
+
+The row for gradient boosting in Table 7 was produced by code/boosting_components.py, which until this
+correction fitted a plain GradientBoostingRegressor with 300 trees, depth 3, a learning rate of 0.05 and
+subsampling, while Section 4.5 states, and code/settle_boosting.py and code/tables_v8_std.py both use,
+histogram-based boosting with 400 iterations, a learning rate of 0.06 and 31 leaves. The two are different
+arms. The Table 7 row printed 744.9, 760.8 and 693.8 MW, and the note under the table tried to reconcile
+those component errors with the 1,150.1 MW net-load error of Table 9; that reconciliation cannot be made,
+because the components give 1,101.7 MW in net terms and the costed arm gives 1,142.8. The producer now uses
+the configuration Section 4.5 states, so the row of Table 7 and the row of Table 9 are the same arm. The
+Table 7 row is now 784.3, 789.0 and 718.1 MW, and the note's decomposition is regenerated from the same
+fit: component errors 784.3, 789.0 and 718.1, covariances 194,240, -5,885 and -35,272 MW squared, sum of
+squares 1,753,259, net-load error 1,142.806 MW, which is the value Table 9 reports to the decimal. The
+decomposition ships as results/boosting_net_decomp.csv, written by code/boosting_components.py.
+
+## The multi-task interaction, the seed share and the pairwise count
+
+Three numbers in Section 5.3 and Section 5.6 were carried over from the earlier pipeline and do not
+reproduce from the shipped tree.
+
+The interaction between the two representations on the photovoltaic target printed -226,760 MW squared
+with an interval of [-338,285, -124,335] and "negative in ten of ten seeds". The shipped per-seed file
+gives -206,345 MW squared, a two-dimensional bootstrap interval of [-317,286, -100,001] and nine of ten
+seeds negative. With the weather block the same interaction is -8,379 [-60,155, 46,665], which does not
+exclude zero, and neither main effect resolves there either; the printed "it remains resolved with the
+weather block at -44,411 [-79,734, -4,014]" is withdrawn. The computation now ships as
+results/mt_interaction_block168.csv, written by code/bootstrap_2d.py.
+
+The seed share of the bootstrap variance printed "0.37 to 0.91 with a median of 0.46". The rebuilt
+bootstrap gives 0.26 to 0.92 with a median of 0.65 at 168-hour blocks; the earlier figure of 0.49 is the
+median of the file in the pre-rebuild tree, which is superseded.
+
+The pairwise settlement comparison printed "all 21 pairwise comparisons ... resolves six, and all six are
+a schedule against perfect foresight. Not one pair of models is separable". With the operator row in the
+table there are 28 comparisons, ten resolve, seven of them against perfect foresight, and three between
+schedules: frozen persistence against same-hour persistence (43.4 million euro), frozen persistence
+against the operator reference (-70.0) and the single-task network against the multi-task net (9.8). The
+text now states those three instead of claiming that no pair separates.
+
+## The IFS halves do not leave a gap
+
+Section 4.9 reported that the two halves of the test block recombine to 733.3 MW on wind against the
+table's 735.1, and read a 1.8 MW shortfall into that. The recombination was computed as a linear average
+of root-mean-square errors, which is not how root-mean-square errors combine. Weighted in quadrature at
+the 57.3 and 42.7 per cent shares the halves give 735.2 MW on wind and 671.2 on load, against 735.1 and
+671.1 in Table 7. There is no gap and no inference to draw from one; the sentence now says the halves are
+consistent with the block value.
+
+## Numbers that were right but had no producer
+
+The index-domain screen of Section 5.5 quoted 421 exceedances, 346 hours clipped at the 1.2 cap and a
+maximum index of 18.9, none of which appeared in a shipped result file. code/feasibility.py now writes
+them to results/feasibility.json and reproduces all three exactly, so the values stand.
+
+## The operator's information advantage
+
+Section 5.6 described Elia's wind and photovoltaic forecast as being at "the same clock hour as our
+anchor". It is the 11:00 vintage and the anchor is the interval labelled 10:00, and the load forecast is
+the 18:00 vintage. The operator's products are issued one and six hours after the last interval the models
+read, so every target gives the operator an information advantage and no accuracy comparison against that
+row is at parity. The paragraph, the abstract and the docstring of code/build_elia_reference.py are
+corrected.

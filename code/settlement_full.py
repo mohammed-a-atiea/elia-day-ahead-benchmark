@@ -22,6 +22,12 @@ S = np.stack([np.load(f)["single"] for f in mt]); M = np.stack([np.load(f)["mult
 for j, t in enumerate(["load", "wind", "pv"]):
     b[f"numpy_single|{t}"] = S[:, :, j].mean(0); b[f"numpy_multi|{t}"] = M[:, :, j].mean(0)
 b["oracle|load"], b["oracle|wind"], b["oracle|pv"] = b.y_load, b.y_wind, b.y_pv
+# Elia's published day-ahead forecast, an operational reference rather than a competitor
+el = pd.read_csv(f"{G}/results/preds_clean_elia.csv")
+el["ts"] = pd.to_datetime(el.ts, utc=True)
+el = el.set_index("ts").reindex(pd.to_datetime(b.ts, utc=True))
+for t in ["load", "wind", "pv"]:
+    b[f"elia|{t}"] = el[f"elia|{t}"].values
 b["ts"] = pd.to_datetime(b.ts, utc=True); b = b.set_index("ts").sort_index()
 
 # day-ahead price: archive json, completed from the two Drive exports where it has gaps
@@ -53,6 +59,7 @@ MODELS = {"Persistence (same hour, previous day)": "any|Persistence_old",
           "Ridge, no weather": "long|Ridge_nowx",
           "Single-task neural net, with weather": "numpy_single",
           "Multi-task net, with weather": "numpy_multi",
+          "Elia day-ahead forecast (operator reference)": "elia",
           "Perfect foresight": "oracle"}
 act = b.y_net.values; rows, tot = [], {}
 for name, pre in MODELS.items():

@@ -49,7 +49,7 @@ for D in pd.date_range(first,last,freq="D"):
     Dl=pd.Timestamp(D.strftime("%Y-%m-%d"),tz="Europe/Brussels")
     T=Dl-pd.Timedelta(hours=12)                      # gate closure, local
     Tu=T.tz_convert("UTC")
-    L=Tu.floor("h")-pd.Timedelta(hours=1)            # last complete observed hour
+    L=Tu.floor("h")-pd.Timedelta(hours=2)            # last complete observed hour: Elia stamps the interval start, so the 11:00 record completes at the 12:00 gate
     lo=Dl.tz_convert("UTC"); hi=(pd.Timestamp((D+pd.Timedelta(days=1)).strftime("%Y-%m-%d"),tz="Europe/Brussels")).tz_convert("UTC")
     tgt=pd.date_range(lo,hi,freq="h",tz="UTC")[:-1]
     row={"delivery_day":D.strftime("%Y-%m-%d"),"T_utc":Tu,"L":L}

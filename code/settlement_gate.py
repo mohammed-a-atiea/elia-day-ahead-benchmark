@@ -24,6 +24,13 @@ for j, t in enumerate(["load", "wind", "pv"]):
     base[f"numpy_multi|{t}"] = M[:, :, j].mean(0)
 base["oracle|load"] = base.y_load; base["oracle|wind"] = base.y_wind; base["oracle|pv"] = base.y_pv
 
+# Elia's own published day-ahead forecast, an operational reference rather than a competitor
+el = pd.read_csv(f"{G}/results/preds_clean_elia.csv")
+el["ts"] = pd.to_datetime(el.ts, utc=True)
+el = el.set_index("ts").reindex(pd.to_datetime(base.ts, utc=True))
+for t in ["load", "wind", "pv"]:
+    base[f"elia|{t}"] = el[f"elia|{t}"].values
+
 pr = validated(pd.read_csv(f"{G}/data/extracts/imbprices.csv", parse_dates=["datetime"]))
 pr["imbalanceprice"] = pd.to_numeric(pr["imbalanceprice"], errors="coerce")
 hourly = pr.set_index("datetime")["imbalanceprice"].resample("h").mean()
@@ -39,6 +46,7 @@ MODELS = {
     "Ridge, with weather (short window)": "short|Ridge_nwp",
     "Multi-task net, with weather": "numpy_multi",
     "Single-task neural net, with weather": "numpy_single",
+    "Elia day-ahead forecast (operator reference)": "elia",
     "Perfect foresight": "oracle",
 }
 net_act = base.y_net.values

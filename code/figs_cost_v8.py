@@ -19,7 +19,8 @@ lab = {"Persistence (frozen at the cutoff)": "Persistence, frozen",
        "Ridge, with weather": "Ridge, weather",
        "Ridge, no weather": "Ridge, no weather",
        "Single-task neural net, with weather": "Single-task net",
-       "Multi-task net, with weather": "Multi-task net"}
+       "Multi-task net, with weather": "Multi-task net",
+       "Elia day-ahead forecast (operator reference)": "Elia day-ahead"}
 plt.rcParams.update({"font.size": 9, "axes.grid": True, "grid.alpha": 0.3, "figure.dpi": 160})
 
 fig, ax = plt.subplots(figsize=(5.0, 4.2))
@@ -33,7 +34,7 @@ ax.set_xlim(0.10, 2.90); ax.set_xticks([1, 2])
 ax.tick_params(axis="y", labelleft=False)
 ax.set_xticklabels(["rank by net-load RMSE", "rank by settlement cost"])
 ax.invert_yaxis(); ax.set_ylabel("rank (1 = best)")
-ax.set_title("Accuracy rank against cost rank, six schedules", fontsize=9)
+ax.set_title("Accuracy rank against cost rank, seven schedules", fontsize=9)
 ax.grid(axis="x", visible=False)
 fig.tight_layout(); fig.savefig(f"{OUT}/fig7_rank_divergence.png"); plt.close(fig)
 print("fig7 written; rank correlation %.3f" % s.net_rmse.corr(s.TOT, method="spearman"))

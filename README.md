@@ -96,8 +96,6 @@ python3 code/wind_inverse_tabulate.py  # the two wind-inverse tables
 python3 code/tables.py                # Tables 1, 2, 2b, 3, 8, and the earlier-pipeline 4 and 7
 python3 code/tables_v8_std.py         # Tables 4 and 7
 python3 code/tables_v8.py             # Tables 5, 5b, 5c, 6, 6b, 6c, 9, 10, 11
-# optional: code/tables_gate.py regenerates the gate-closure working tables under gate_* names;
-# nothing the paper includes is written by it, and it overwrites nothing the paper includes
 python3 code/table_map.py             # the mapping above, read from the table files
 python3 code/fig1_v8.py; python3 code/figures_paper.py; python3 code/fig3_v8.py; python3 code/figs_v8.py; python3 code/figs_cost_v8.py  # Figures 1 to 8
 

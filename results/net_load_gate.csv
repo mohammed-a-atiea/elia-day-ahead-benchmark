@@ -1,9 +1,0 @@
-scheme,model,net_RMSE_MW
-long,Ridge_nowx,1783.4199041624975
-long,MLP_nowx,1889.9563547722582
-short,Ridge_nowx,1799.1787674912955
-short,MLP_nowx,2352.3777811300242
-short,Ridge_nwp,1116.1208685973725
-short,MLP_nwp,1330.1761577438467
-any,Persistence_old,1681.5330177330818
-any,Persistence_new,2521.740468916096

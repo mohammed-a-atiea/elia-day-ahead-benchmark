@@ -7,7 +7,7 @@ selection rule):
   fivepoint - the centroid plus the four extra points as separate features
   weighted  - a capacity-weighted spatial mean of the five points, plus the spatial spread
 """
-import json, glob
+import json, glob, sys
 import numpy as np, pandas as pd
 from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
@@ -44,6 +44,8 @@ allp = F[["wind_speed_100m"] + pts]
 F["ws_spread"] = allp.max(axis=1) - allp.min(axis=1)
 print("weighted mean vs centroid: corr %.3f, mean %.2f vs %.2f m/s, spread mean %.2f" % (
     F.ws_weighted.corr(F.wind_speed_100m), F.ws_weighted.mean(), F.wind_speed_100m.mean(), F.ws_spread.mean()))
+DESIGN = sys.argv[1] if len(sys.argv) > 1 else "union"
+BLOCKS = CAL + (blk("load") + blk("wind") + blk("pv") if DESIGN == "union" else blk("wind"))
 VAR = {"centroid": NWP, "fivepoint": NWP + pts,
        "weighted": [c for c in NWP if c != "wind_speed_100m"] + ["ws_weighted", "ws_spread"]}
 VAL, TEST = ("2024-10-01", "2025-09-30"), ("2025-10-01", "2026-10-25")
@@ -54,7 +56,7 @@ va = mask(*VAL) & F.nwp_ok.values & cov; te = mask(*TEST) & F.nwp_ok.values & co
 y = F.y_wind.values
 rows = []
 for name, cols in VAR.items():
-    X = F[CAL + blk("load") + blk("wind") + blk("pv") + cols].values
+    X = F[BLOCKS + cols].values
     best = None
     for a in [0.01, 0.1, 1.0, 10.0, 100.0, 1000.0]:
         r = make_pipeline(StandardScaler(), Ridge(alpha=a)); r.fit(X[tr], y[tr])
@@ -62,8 +64,8 @@ for name, cols in VAR.items():
         if best is None or e < best[0]: best = (e, a, r)
     p = best[2].predict(X[te])
     rows.append(dict(variant=name, alpha=best[1], rmse=float(np.sqrt(np.mean((y[te] - p) ** 2))),
-                     n_feat=len(CAL + blk("load") + blk("wind") + blk("pv") + cols)))
+                     n_feat=len(BLOCKS + cols)))
 R = pd.DataFrame(rows)
 R["delta_vs_centroid"] = R.rmse - R.loc[R.variant == "centroid", "rmse"].iloc[0]
 print(R.round(1).to_string(index=False))
-R.to_csv(f"{G}/results/spatial_wind_ridge_union.csv", index=False)
+R.to_csv(f"{G}/results/spatial_wind_ridge_" + DESIGN + ".csv", index=False)

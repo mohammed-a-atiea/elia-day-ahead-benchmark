@@ -23,6 +23,7 @@ rng = np.random.default_rng(20261227)
 
 
 rows = []
+D = {}
 for st in ["raw", "raw_nwp", "phys", "phys_nwp"]:
     files = sorted(glob.glob(f"{PRED}/{st}_[0-9]*.npz"))
     if len(files) < 10:
@@ -34,6 +35,8 @@ for st in ["raw", "raw_nwp", "phys", "phys_nwp"]:
     targets = ["load", "wind", "pv"]
     for j, tgt in enumerate(targets):
         d = (Y[:, j] - P[:, :, j]) ** 2 - (Y[:, j] - S[:, :, j]) ** 2   # seeds x hours, paired
+        if tgt == "pv":
+            D[st] = d
         obs = d.mean()
         rmse_obs = np.sqrt(((Y[:, j] - P[:, :, j]) ** 2).mean(0)).mean() - np.sqrt(((Y[:, j] - S[:, :, j]) ** 2).mean(0)).mean()
         nblocks = int(np.ceil(nhours / BLOCK))
@@ -61,6 +64,32 @@ for st in ["raw", "raw_nwp", "phys", "phys_nwp"]:
                          var_seed=float(b_seed.var()), var_time=float(b_time.var()),
                          var_both=float(b_both.var())))
         print("done", st, tgt, flush=True)
+# The interaction between the two representations on the photovoltaic target: the per-seed paired
+# difference in squared error (multi minus single) in the physics representation less the same
+# quantity in the raw one.
+for pa, pb in [("phys", "raw"), ("phys_nwp", "raw_nwp")]:
+    if pa not in D or pb not in D:
+        continue
+    di = D[pa] - D[pb]
+    nh_i, ns_i = di.shape[1], di.shape[0]
+    nb_i = int(np.ceil(nh_i / BLOCK))
+    bi_both = np.empty(B); bi_seed = np.empty(B)
+    for b in range(B):
+        sd = rng.integers(0, ns_i, size=ns_i)
+        bi_seed[b] = di[sd].mean()
+        starts = rng.integers(0, nh_i, size=nb_i)
+        idx = (starts[:, None] + np.arange(BLOCK)[None, :]).ravel() % nh_i
+        bi_both[b] = di[sd][:, idx[:nh_i]].mean()
+    qi = lambda a: (float(np.percentile(a, 2.5)), float(np.percentile(a, 97.5)))
+    neg = int((di.mean(axis=1) < 0).sum())
+    pd.DataFrame([dict(pair=f"{pa} minus {pb}", interaction_mse=float(di.mean()),
+                       both_lo=qi(bi_both)[0], both_hi=qi(bi_both)[1],
+                       seed_lo=qi(bi_seed)[0], seed_hi=qi(bi_seed)[1], seeds_negative=neg,
+                       seeds=int(ns_i), block=int(BLOCK), draws=int(B))]).to_csv(
+        f"{G}/results/mt_interaction_block{BLOCK}.csv", mode="a",
+        header=not os.path.exists(f"{G}/results/mt_interaction_block{BLOCK}.csv"), index=False)
+    print("interaction %s minus %s: %.1f  both %s  seed %s  negative in %d of %d" % (
+        pa, pb, di.mean(), qi(bi_both), qi(bi_seed), neg, ns_i))
 R = pd.DataFrame(rows)
 R["seed_share"] = R.var_seed / (R.var_seed + R.var_time)
 pd.set_option("display.width", 250)

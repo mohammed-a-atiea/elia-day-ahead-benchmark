@@ -140,8 +140,8 @@ def t2b():
     """Where each feature family is anchored, and the latest observation it can use.
 
     The counts are read from the feature file rather than typed, and the anchors are the
-    ones build_features.py implements: one snapshot per delivery day at L = 11:00 local on
-    the day before delivery, the last complete observed hour before the 12:00 gate.
+    ones build_features.py implements: one snapshot per delivery day at L = 10:00 local on
+    the day before delivery, the last interval complete before the 12:00 gate.
     """
     f = pd.read_csv(os.path.join(ROOT, "data", "features.csv.gz"), nrows=1)
     cols = list(f.columns)
@@ -163,9 +163,9 @@ def t2b():
     rows = [
         ["Calendar terms", f"{len(cal)}", "the delivery hour", "none, fixed by the clock"],
         ["Levels of the target series", f"{per_target_lvl} per target", "read at L",
-         "11:00 on the day before delivery, one hour before the gate"],
+         "10:00 on the day before delivery, two hours before the gate"],
         ["Rolling statistics of the target series", f"{per_target_rol} per target",
-         "windows ending at L", "11:00 on the day before delivery, one hour before the gate"],
+         "windows ending at L", "10:00 on the day before delivery, two hours before the gate"],
         ["Archived weather fields", f"{len(raw)}", "the delivery hour",
          "forecast from the 00Z run of the day before"],
         ["Derived weather features", f"{len(der)}", "the delivery hour", "the same run"],
@@ -176,11 +176,12 @@ def t2b():
     return dict(
         caption="Where each feature family is anchored, and the latest observation it can use, "
                 "relative to the gate closure at 12:00 on the day before delivery.",
-        note=f"L is 11:00 local on the day before delivery, the last complete observed hour before "
-             f"the gate. A single-target model takes {base} columns without weather and {weather} "
+        note=f"L is 10:00 local on the day before delivery, the last interval complete strictly before "
+             f"the gate: Elia stamps the start of an interval, so the record labelled 10:00 covers "
+             f"10:00 to 11:00. A single-target model takes {base} columns without weather and {weather} "
              f"with it; the multi-task model takes the union of the three per-target blocks and the "
              f"weather block, {multi} columns. Nothing read at L or from a rolling window ending at L "
-             f"is later than one hour before the gate.",
+             f"is later than two hours before the gate.",
         colspec=">{\\raggedright\\arraybackslash}p{3.9cm}>{\\raggedright\\arraybackslash}p{2.3cm}>{\\raggedright\\arraybackslash}p{3.4cm}>{\\raggedright\\arraybackslash}p{4.6cm}",
         header=["Feature family", "Columns", "Anchor", "Latest observation used"],
         rows=rows,
@@ -501,8 +502,10 @@ def emit(spec):
     return "\n".join(lines)
 
 
-TABLES = [("tab1", t1), ("tab2", t2), ("tab2b", t2b), ("tab3", t3), ("tab4_earlier", t4), ("tab5", t5),
-          ("tab6", t6), ("tab6b", t6b), ("tab7_earlier", t7), ("tab8", t8), ("tab10", t10)]
+# Only the fragments the manuscript includes: 1, 2, 2b, 3 and 8. The earlier-pipeline tables
+# (4, 5, 6, 6b, 7, 10) were built from result files that have no producer in this tree and are
+# not \input by main.tex, so they are no longer generated here.
+TABLES = [("tab1", t1), ("tab2", t2), ("tab2b", t2b), ("tab3", t3), ("tab8", t8)]
 
 
 def main():

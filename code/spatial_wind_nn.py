@@ -1,4 +1,4 @@
-import os
+import os, sys
 """Neural confirmation of the spatial wind sensitivity, same net and budget as the main grid."""
 import json
 import numpy as np, pandas as pd
@@ -28,6 +28,8 @@ off = cap["cap_wind_off_mw"].reindex(ts).values; on = cap["cap_wind_on_mw"].rein
 w_off = off / (off + on); w_on = 1 - w_off
 F["ws_weighted"] = w_off * 0.5 * (F[pts[0]] + F[pts[1]]) + w_on * 0.5 * (F[pts[2]] + F[pts[3]])
 allp = F[["wind_speed_100m"] + pts]; F["ws_spread"] = allp.max(axis=1) - allp.min(axis=1)
+DESIGN = sys.argv[1] if len(sys.argv) > 1 else "union"
+BLOCKS = CAL + (blk("load") + blk("wind") + blk("pv") if DESIGN == "union" else blk("wind"))
 VAR = {"centroid": NWP, "fivepoint": NWP + pts,
        "weighted": [c for c in NWP if c != "wind_speed_100m"] + ["ws_weighted", "ws_spread"]}
 cov = F[pts].notna().all(axis=1).values
@@ -63,7 +65,7 @@ def train_net(Xtr, Ytr, Xva, Yva, seed):
     return lambda X: np.tanh(np.tanh(X @ W1 + b1) @ W2 + b2) @ W3 + b3
 rows = []
 for name, cols in VAR.items():
-    X = F[CAL + blk("load") + blk("wind") + blk("pv") + cols].values
+    X = F[BLOCKS + cols].values
     xs = StandardScaler().fit(X[tr]); ys = StandardScaler().fit(y[tr][:, None])
     r = []
     for sd in range(10):
@@ -76,4 +78,4 @@ for name, cols in VAR.items():
     print(name, rows[-1], flush=True)
 R = pd.DataFrame(rows); R["delta_vs_centroid"] = R.rmse_mean - R.loc[R.variant == "centroid", "rmse_mean"].iloc[0]
 print(R.round(1).to_string(index=False))
-R.to_csv(f"{G}/results/spatial_wind_nn_union.csv", index=False)
+R.to_csv(f"{G}/results/spatial_wind_nn_" + DESIGN + ".csv", index=False)

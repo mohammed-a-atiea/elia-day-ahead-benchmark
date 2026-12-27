@@ -18,12 +18,29 @@ def frag(name, colspec, header, rows, source, bold=True):
 R = pd.read_csv(f"{G}/results/mt_gate_rescored.csv")
 nets = R[R.model == "single-task"].groupby(["set", "target"]).rmse_mw.mean()
 bs = pd.read_csv(f"{G}/results/mt_bootstrap_2d_block168.csv")
+# A cell counts as resolved only when its interval excludes zero at all three block lengths, and it
+# is marked marginal when at some length it clears by less than one per cent of the interval's width.
+# That is the rule the note under the table states, and it is the rule Table 6c applies.
+_all = {b: pd.read_csv(f"{G}/results/mt_bootstrap_2d_block{b}.csv").set_index(["set", "target"])
+        for b in (24, 168, 336)}
+def label(st, tg):
+    clears = True
+    worst = 1.0
+    for b, d in _all.items():
+        lo, hi = d.loc[(st, tg), "both_lo"], d.loc[(st, tg), "both_hi"]
+        if lo <= 0 <= hi:
+            clears = False
+        else:
+            worst = min(worst, min(abs(lo), abs(hi)) / (hi - lo))
+    if not clears:
+        return "no"
+    return "marginal" if worst < 0.01 else "yes"
 rows = []
 for _, x in bs.iterrows():
     mm = R[(R.model == "multi-task") & (R.set == x["set"]) & (R.target == x["target"])].rmse_mw.mean()
     rows.append([x["set"].replace("_", " + "), x["target"], f1(nets[(x["set"], x["target"])]), f1(mm),
                  f"{x.mse_diff/1e3:+,.1f}", f"[{x.both_lo/1e3:,.1f}, {x.both_hi/1e3:,.1f}]",
-                 "yes" if (x.both_lo > 0 or x.both_hi < 0) else "no"])
+                 label(x["set"], x["target"])])
 frag("v8_tab6b", "llrrrrl", ["Representation", "Target", "Single", "Multi", "Change", "95\\% interval", "Resolved"],
      rows, "results/mt_bootstrap_2d_block168.csv")
 

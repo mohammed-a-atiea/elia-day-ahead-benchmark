@@ -7,7 +7,7 @@ from sklearn.neural_network import MLPRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-G=G
+G=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys
 ONLY=sys.argv[1] if len(sys.argv)>1 else "all"
 F=pd.read_csv(os.path.join(G,"data/features.csv.gz"),parse_dates=["ts"]).sort_values("ts").reset_index(drop=True)
@@ -45,7 +45,7 @@ for sch,d in SCHEMES.items():
             if sch=="short" and tgt=="load" and tag=="nowx":
                 m2=make_pipeline(StandardScaler(),MLPRegressor(hidden_layer_sizes=(64,32),activation="relu",alpha=1e-4,learning_rate_init=1e-3,max_iter=2000,early_stopping=True,n_iter_no_change=15,validation_fraction=0.1,shuffle=False,random_state=42))
                 m2.fit(X[tr],y[tr])
-                print("DBG2 n_iter",m2.n_iter_,"val %.1f"%mean_squared_error(y[va],m2.predict(X[va]))**0.5,"test %.1f"%mean_squared_error(y[te],m2.predict(X[te]))**0.5,"X0",X[tr][0][:3],"y0",y[tr][0],flush=True)
+                print("DBG2 n_iter",m2.named_steps["mlpregressor"].n_iter_,"val %.1f"%mean_squared_error(y[va],m2.predict(X[va]))**0.5,"test %.1f"%mean_squared_error(y[te],m2.predict(X[te]))**0.5,"X0",X[tr][0][:3],"y0",y[tr][0],flush=True)
             for nm,p in [(f"Ridge_{tag}",pr),(f"MLP_{tag}",pm)]:
                 store.append((sch,nm,tgt,p))
                 pd.DataFrame(rows).to_csv(os.path.join(G,"results/baselines_gate_partial.csv"),index=False)
