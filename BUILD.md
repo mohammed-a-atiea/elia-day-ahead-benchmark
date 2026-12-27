@@ -22,8 +22,9 @@ From `manuscript/`:
 Two passes, no bibtex run: the reference list is written out in `main.tex`. With the epoch
 above the PDF's CreationDate and ModDate are both 2022-01-01 05:00:00 UTC, and the file then
 carries no other build-varying field, so two builds under this TeX installation are byte-identical.
-The PDF shipped in this archive was built with the epoch unset, so it carries its real build
-date; its text is identical to the epoch-set build, and the two differ only in the date fields.
+The PDF delivered with this archive is that epoch build and not a clock-dated one: its
+CreationDate and ModDate both read `D:20220101050000Z`, which is why a clone of this archive under
+the same TeX installation reproduces the delivered file byte for byte.
 Builds on a different TeX installation are expected to differ in the embedded font subsets even
 when the text and the layout match.
 
