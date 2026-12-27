@@ -32,8 +32,8 @@ not superseded.
 | Table 2, coverage | `code/tables.py` | `data/dataset_report.json` |
 | Table 3, splits | `code/tables.py` | `data/features.csv.gz`, `results/baselines_clean_load.csv` |
 | Table 4, baselines | `code/tables_v8_std.py` | `results/baselines_v8_std.csv` |
-| Table 5, 5b, physics-guided | `code/tables_gate.py` | `results/phys_table.csv` |
-| Table 5c, ceiling sensitivity | `code/ceiling_sensitivity.py` | `results/ceiling_sensitivity.csv` |
+| Table 5, 5b, physics-guided | `code/tables_v8.py` | `results/phys_table.csv`, `results/mt_gate_rescored.csv` |
+| Table 5c, ceiling sensitivity | `code/tables_v8.py` | `results/ceiling_sensitivity.csv` |
 | Table 6, multi-task grid | `code/tables_v8.py` | `results/mt_gate_rescored.csv` |
 | Table 6b, bootstrap | `code/tables_v8.py` | `results/mt_bootstrap_2d_corrected.csv` |
 | Table 7, with and without weather | `code/tables_v8_std.py` | `results/baselines_v8_std.csv`, `results/boosting_components.csv` |
@@ -76,8 +76,7 @@ python3 code/wind_inverse_tabulate.py  # the two wind-inverse tables
 python3 code/tables.py                # Tables 1, 2, 3, 8, and the earlier-pipeline 4 and 7
 python3 code/tables_v8_std.py         # Tables 4 and 7
 python3 code/tables_gate.py           # Tables 5 and 5b
-python3 code/ceiling_sensitivity.py   # Table 5c
-python3 code/tables_v8.py             # Tables 6, 6b, 9, 10, 11
+python3 code/tables_v8.py             # Tables 5, 5b, 5c, 6, 6b, 9, 10, 11
 python3 code/table_map.py             # the mapping above, read from the table files
 ```
 
@@ -93,11 +92,13 @@ In: the scripts above, the result files every table is generated from, the multi
 arrays under `results/mt_preds/` that the bootstrap reads, the feature file and the assembled hourly
 file, the price extracts, the NWP archive and its provenance, and the correction log.
 
-Out: the four raw quarter-hourly Elia measurement extracts, which are large and are redistributed by
-Elia under its own licence, so `build_dataset.py` re-downloads them from the portal rather than
-shipping them; the intermediate prediction dumps that no shipped script reads; and the diagnostic
-scripts used while checking the pipeline, which produce nothing the paper reports. The one prediction
-dump that is shipped, `results/test_preds.csv`, is there because Figure 3 is drawn from it.
+Out: the four raw quarter-hourly Elia measurement extracts. They are large and are redistributed by
+Elia under its own licence, so they are not shipped. The assembled hourly file
+`data/elia_aligned_hourly.csv` ships instead, and a reader who wants to rebuild it from source needs
+the portal extract placed at `data/raw/<name>.csv`, which is the path `build_dataset.py` reads.
+Also out: the intermediate prediction dumps that no shipped script reads, and the diagnostic scripts
+used while checking the pipeline, which produce nothing the paper reports. The one prediction dump
+that is shipped, `results/test_preds.csv`, is there because Figure 3 is drawn from it.
 
 The settlement numbers in Tables 9, 10 and 11 and Figures 7 and 8 come from the gate-closure path:
 `settlement_gate.py`, `settle_boosting.py`, `spread_regimes.py` and the spatial runs write
