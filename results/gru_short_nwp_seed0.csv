@@ -1,4 +1,0 @@
-set,target,model,seed,test_RMSE,params,train_s
-short_nwp,load,"GRU (NumPy, 24 h window)",0,486.7544721717159,5985,56.5
-short_nwp,wind,"GRU (NumPy, 24 h window)",0,805.1837145131592,5985,16.7
-short_nwp,pv,"GRU (NumPy, 24 h window)",0,709.3616127747151,5985,23.7

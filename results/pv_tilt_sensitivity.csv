@@ -1,6 +1,0 @@
-variant,ridge_rmse_mw,mlp_rmse_mw,ridge_rmse_kt
-"20 deg, south",1119.3,1309.2,0.1846
-"35 deg, south (base)",1123.2,1341.6,0.1771
-"50 deg, south",1127.8,1335.1,0.1808
-"35 deg, east",1211.2,1277.6,0.2457
-"35 deg, west",1261.8,1266.3,0.2321

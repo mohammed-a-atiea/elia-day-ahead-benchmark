@@ -1,0 +1,11 @@
+{
+ "Persistence": 1429.2271,
+ "Ridge": 1209.4304,
+ "MLP": 1517.829,
+ "mode": "incl_low",
+ "zero_branch": 0.0,
+ "n_train": 34872,
+ "n_train_rows": 34872,
+ "ridge_alpha": 0.01,
+ "mlp_seed": 42
+}

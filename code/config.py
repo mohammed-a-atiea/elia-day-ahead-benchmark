@@ -12,7 +12,8 @@ ROOT = os.path.dirname(HERE)
 DATA = os.path.join(ROOT, "data")
 EXTRACTS = os.path.join(DATA, "extracts")
 RESULTS = os.path.join(ROOT, "results")
-FIGURES = os.path.join(ROOT, "figures")
+FIGURES = os.path.join(ROOT, "manuscript", "figures")
+TABLES = os.path.join(ROOT, "manuscript", "tables")
 CODE = HERE
 
 # the assembled hourly dataset and its build report

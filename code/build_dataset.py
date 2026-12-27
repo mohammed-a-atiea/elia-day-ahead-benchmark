@@ -9,48 +9,6 @@ import json
 import numpy as np
 import pandas as pd
 
-if "--report-only" in sys.argv:
-    # Rebuild the report from the shipped aligned file and extracts, without the raw
-    # quarter-hourly Elia extracts. The three build-time facts that only the raw
-    # source can establish (raw_nan_cells, imputed_hours, imputed_timestamps) are
-    # carried over from the existing report; everything else is recomputed here.
-    old = json.load(open(DATASET_REPORT)) if os.path.exists(DATASET_REPORT) else {}
-    df = pd.read_csv(ALIGNED, index_col=0, parse_dates=True)
-    df.index = pd.to_datetime(df.index, utc=True)
-    full = pd.date_range(df.index.min(), df.index.max(), freq="h", tz="UTC")
-    report = {"rows": len(df), "start_utc": str(df.index.min()), "end_utc": str(df.index.max()),
-              "missing_stamps": int(len(full) - len(df))}
-    for k in ("raw_nan_cells", "imputed_hours", "imputed_timestamps"):
-        report[k] = old[k]
-    offshore_raw = df["wind_mw_raw"] - df["wind_onshore_mw"]
-    neg = offshore_raw < 0
-    report["negative_offshore_rows"] = int(neg.sum())
-    report["negative_offshore_min_mw"] = round(float(offshore_raw[neg].min()), 1)
-    report["negative_offshore_median_mw"] = round(float(offshore_raw[neg].median()), 1)
-    report["wind_raw_min_mw"] = float(df["wind_mw_raw"].min())
-    report["wind_clipped_min_mw"] = float(df["wind_mw"].min())
-    cap = pd.read_csv(CAPACITY, index_col=0, parse_dates=True)
-    cap.index = cap.index.tz_localize("UTC")
-    cap = cap.rename(columns={"ods031": "cap_wind_total_mw", "ods032": "cap_pv_mw"})
-    split = pd.read_csv(CAPACITY_SPLIT, index_col=0, parse_dates=True)
-    split.index = split.index.tz_localize("UTC")
-    split = split.rename(columns={"Onshore": "cap_wind_on_mw", "Offshore": "cap_wind_off_mw"})
-    caps = cap.join(split)
-    caps = caps.reindex(caps.index.union(df.index)).interpolate(
-        method="time", limit_direction="both").reindex(df.index)
-    report["capacity_first"] = {c: float(caps[c].iloc[0]) for c in caps.columns}
-    report["capacity_last"] = {c: float(caps[c].iloc[-1]) for c in caps.columns}
-    report["era5_nan_after_align"] = int(df[["era5_ws100_on", "era5_ws100_off"]].isna().sum().sum())
-    report["output"] = os.path.relpath(ALIGNED, ROOT)
-    report["cols"] = list(df.columns)
-    report["target_summary"] = {
-        c: {"min": float(df[c].min()), "max": float(df[c].max()),
-            "mean": round(float(df[c].mean()), 2), "std": round(float(df[c].std()), 2)}
-        for c in ["load_mw", "wind_mw", "pv_mw", "net_load_mw"]}
-    json.dump(report, open(DATASET_REPORT, "w"), indent=2)
-    print(json.dumps(report, indent=2))
-    sys.exit(0)
-
 SRC = raw("elia_solar_wind_load_hourly_2020-09-30_to_2026-10-25-6adbaf1d.csv")
 OUT = ALIGNED
 
@@ -207,7 +165,7 @@ df["net_load_mw"] = df["load_mw"] - df["wind_mw"] - df["pv_mw"]
 df = df.drop(columns=["wind_offshore_raw_mw"])
 df.to_csv(OUT, float_format="%.3f")
 
-report["output"] = os.path.relpath(OUT, ROOT)
+report["output"] = OUT
 report["cols"] = list(df.columns)
 report["target_summary"] = {
     c: {"min": float(df[c].min()), "max": float(df[c].max()),

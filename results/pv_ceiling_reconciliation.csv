@@ -1,5 +1,0 @@
-ceiling,mask_mw,ridge_rmse_mw,ridge_alpha,scored_hours
-poa_clear_hourly_wm2,100.0,1123.2,0.01,4648
-poa_clear_max_hourly_wm2,100.0,1117.4,0.01,4683
-poa_clear_max_hourly_wm2,1.0,1092.2,10.0,4869
-poa_clear_hourly_wm2,1.0,1095.5,100.0,4868

@@ -1,3 +1,4 @@
+import os
 """Wind-inverse sensitivity: does the treatment of the zero-output hour change any result?
 
 Modes:

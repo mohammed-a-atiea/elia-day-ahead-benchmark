@@ -1,0 +1,22 @@
+a,b,diff_MEUR,lo,hi,resolved
+Persistence (frozen at the cutoff),"Single-task neural net, with weather",-62.41047598879488,-148.40100920400482,16.45465308582175,no
+Persistence (frozen at the cutoff),"Ridge, no weather",-60.3553201535295,-199.15765045239257,43.34206957584076,no
+Persistence (frozen at the cutoff),"Multi-task net, with weather",-53.394369327799524,-131.83629106272366,19.718046785434343,no
+Persistence (frozen at the cutoff),"Ridge, with weather",-53.34280730013773,-130.942030042899,19.381229578885264,no
+"Persistence (same hour, previous day)","Single-task neural net, with weather",-24.1884175451949,-102.69113228602525,39.966422335306476,no
+"Persistence (same hour, previous day)","Ridge, no weather",-22.13326170992948,-162.30101408126345,75.38311645405686,no
+"Persistence (same hour, previous day)","Multi-task net, with weather",-15.172310884199552,-82.16595843944692,43.875454433178774,no
+"Persistence (same hour, previous day)","Ridge, with weather",-15.120748856537748,-86.2363294234479,44.747396038368116,no
+"Ridge, with weather","Single-task neural net, with weather",-9.067668688657156,-22.19422551847081,3.421094022382965,no
+"Ridge, with weather","Ridge, no weather",-7.0125128533917565,-86.00253836882177,49.17031095567201,no
+"Ridge, no weather","Single-task neural net, with weather",-2.0551558352654,-53.907722617033,68.58285662277672,no
+"Ridge, with weather","Multi-task net, with weather",-0.05156202766179643,-11.89148971871188,10.772105763871442,no
+"Ridge, no weather","Multi-task net, with weather",6.960950825729968,-51.52932536202904,89.84188858569873,no
+"Single-task neural net, with weather","Multi-task net, with weather",9.01610666099536,-1.131022698781424,22.060631558440857,no
+"Persistence (same hour, previous day)",Persistence (frozen at the cutoff),38.22205844359997,-12.42458193272002,89.58293455263498,no
+Persistence (frozen at the cutoff),Perfect foresight,85.10160596302497,11.764977780422495,165.65858932120437,yes
+"Persistence (same hour, previous day)",Perfect foresight,123.32366440662496,72.48674981260434,179.99461327470223,yes
+"Ridge, with weather",Perfect foresight,138.44441326316272,63.80082123222439,244.92756270214963,yes
+"Multi-task net, with weather",Perfect foresight,138.49597529082448,62.28464751556459,243.1618437385461,yes
+"Ridge, no weather",Perfect foresight,145.45692611655443,23.49631075218799,327.51648512313477,yes
+"Single-task neural net, with weather",Perfect foresight,147.51208195181988,65.62263159237052,264.0440330303869,yes
