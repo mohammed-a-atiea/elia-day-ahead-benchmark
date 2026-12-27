@@ -80,7 +80,7 @@ for D in pd.date_range(first,last,freq="D"):
         rows.append(r)
 F=pd.DataFrame(rows)
 F=F[~F.ts.isin(imputed)]
-F.to_csv(OUT,index=False,compression="gzip")
+F.to_csv(OUT,index=False,compression={"method":"gzip","compresslevel":9,"mtime":0})
 print("rows",len(F),"days",F.delivery_day.nunique(),"first",F.ts.min(),"last",F.ts.max())
 print("cols",len(F.columns))
 print("lead hours:",F.lead_h.min(),"-",F.lead_h.max(),"mean %.2f"%F.lead_h.mean())
