@@ -4,7 +4,7 @@ Manuscript: "What day-ahead forecasting is worth: an open benchmark for solar, w
 Belgian grid, and why the model matters less than the forecast".
 
 Repository: https://github.com/mohammed-a-atiea/elia-day-ahead-benchmark (public). This archive holds
-105 entries: 100 files and 5 directories. A DOI will be minted when the archive is deposited with
+107 entries: 102 files and 5 directories. A DOI will be minted when the archive is deposited with
 Zenodo; until then the repository URL is the stable pointer.
 
 This archive contains the code that produced every number, table and figure in the manuscript, the
@@ -81,8 +81,9 @@ recorded in Section 4.8 of the manuscript.
 | 18 | gru_np.py, gru_run.py | results/gru_short_nwp_seed0.csv, _seed1.csv, _seed2.csv, the recurrent control reported in Section 7 (one run per seed, ~20-60 s per target); the seed-0 file reproduces results/gru_short_nwp.csv, the earlier single run, to every printed digit |
 | 19 | wind_inverse_sensitivity.py | results/wind_inverse_sensitivity.csv and results/wind_inverse_mlp_seeds.csv, the wind-inverse identifiability discussion of Section 4.5.1 (one run per treatment and seed; the two CSVs tabulate those runs) |
 | 20 | qh_full.py | results/qh_full.csv, the quarter-hourly settlement sensitivity reported in Section 7 |
-| 21 | dispatch_cost.py | results/dispatch_cost.csv, dispatch_asymmetry.csv, dispatch_timing.csv, the price-asymmetry and error-timing decompositions |
-| 22 | run_multitask.py, multitask_np.py, nwp_mt.py, wx_mt.py | results/multitask_np.csv, multitask_physics.csv, nwp_multitask.csv, weather_multitask.csv, the single-run multi-task controls that precede the ten-seed protocol of Table 6 |
+| 21 | pv_reconcile.py | results/pv_ceiling_reconciliation.csv, the ceiling/mask reconciliation of Section 5.2.1 against Table 5 |
+| 22 | dispatch_cost.py | results/dispatch_cost.csv, dispatch_asymmetry.csv, dispatch_timing.csv, the price-asymmetry and error-timing decompositions |
+| 23 | run_multitask.py, multitask_np.py, nwp_mt.py, wx_mt.py | results/multitask_np.csv, multitask_physics.csv, nwp_multitask.csv, weather_multitask.csv, the single-run multi-task controls that precede the ten-seed protocol of Table 6 |
 
 ## Seeds
 
