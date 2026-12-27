@@ -48,4 +48,4 @@ Models per target: persistence (value at t-24), ridge (alpha by validation), MLP
 - `build_dataset.py` — assembles the file above and writes `dataset_report.json`
 - `run_pipeline.py` — models, metrics, `results_table.csv`, `preds.pkl`
 - `feasibility.py` — physical screens, `feasibility.json`, `env_wind.csv`
-- `figures_paper.py` — `figures/fig1..fig6`
+- `figures.py` — `/downloads/figs/fig1..fig4`

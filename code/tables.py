@@ -135,6 +135,59 @@ def t2():
     )
 
 
+# ---------------------------------------------------------------- Table 2b
+def t2b():
+    """Where each feature family is anchored, and the latest observation it can use.
+
+    The counts are read from the feature file rather than typed, and the anchors are the
+    ones build_features.py implements: one snapshot per delivery day at L = 11:00 local on
+    the day before delivery, the last complete observed hour before the 12:00 gate.
+    """
+    f = pd.read_csv(os.path.join(ROOT, "data", "features.csv.gz"), nrows=1)
+    cols = list(f.columns)
+    cal = [c for c in cols if c in ("hour_sin", "hour_cos", "dow_sin", "dow_cos", "doy_sin", "doy_cos")]
+    lvl = [c for c in cols if c.split("_")[0] in ("load", "wind", "pv")
+           and c.split("_", 1)[1] in ("L0", "L1", "L2", "L24", "L48", "L168")]
+    rol = [c for c in cols if c.split("_")[0] in ("load", "wind", "pv")
+           and c.split("_", 1)[1] in ("r24mean", "r24std", "r24max", "r24min", "r168mean")]
+    raw = ["wind_speed_100m", "wind_direction_100m", "wind_speed_10m", "wind_gusts_10m",
+           "temperature_2m", "shortwave_radiation", "cloud_cover", "relative_humidity_2m",
+           "surface_pressure", "boundary_layer_height"]
+    der = ["u100", "v100", "shear"]
+    for c in raw + der:
+        assert c in cols, c
+    per_target_lvl, per_target_rol = len(lvl) // 3, len(rol) // 3
+    base = len(cal) + per_target_lvl + per_target_rol
+    weather = base + len(raw) + len(der)
+    multi = len(cal) + len(lvl) + len(rol) + len(raw) + len(der)
+    rows = [
+        ["Calendar terms", f"{len(cal)}", "the delivery hour", "none, fixed by the clock"],
+        ["Levels of the target series", f"{per_target_lvl} per target", "read at L",
+         "11:00 on the day before delivery, one hour before the gate"],
+        ["Rolling statistics of the target series", f"{per_target_rol} per target",
+         "windows ending at L", "11:00 on the day before delivery, one hour before the gate"],
+        ["Archived weather fields", f"{len(raw)}", "the delivery hour",
+         "forecast from the 00Z run of the day before"],
+        ["Derived weather features", f"{len(der)}", "the delivery hour", "the same run"],
+        ["Lead time", "1, recorded", "the gate closure", "none, not an input"],
+        ["Persistence columns", "1 per target, recorded", "24 hours before the delivery hour",
+         "after the gate, baseline only"],
+    ]
+    return dict(
+        caption="Where each feature family is anchored, and the latest observation it can use, "
+                "relative to the gate closure at 12:00 on the day before delivery.",
+        note=f"L is 11:00 local on the day before delivery, the last complete observed hour before "
+             f"the gate. A single-target model takes {base} columns without weather and {weather} "
+             f"with it; the multi-task model takes the union of the three per-target blocks and the "
+             f"weather block, {multi} columns. Nothing read at L or from a rolling window ending at L "
+             f"is later than one hour before the gate.",
+        colspec=">{\\raggedright\\arraybackslash}p{3.9cm}>{\\raggedright\\arraybackslash}p{2.3cm}>{\\raggedright\\arraybackslash}p{3.4cm}>{\\raggedright\\arraybackslash}p{4.6cm}",
+        header=["Feature family", "Columns", "Anchor", "Latest observation used"],
+        rows=rows,
+        source="data/features.csv.gz and the anchor implemented in code/build_features.py",
+    )
+
+
 # ---------------------------------------------------------------- Table 3
 def t3():
     """Split sizes of the gate-closure pipeline.
@@ -448,7 +501,7 @@ def emit(spec):
     return "\n".join(lines)
 
 
-TABLES = [("tab1", t1), ("tab2", t2), ("tab3", t3), ("tab4_earlier", t4), ("tab5", t5),
+TABLES = [("tab1", t1), ("tab2", t2), ("tab2b", t2b), ("tab3", t3), ("tab4_earlier", t4), ("tab5", t5),
           ("tab6", t6), ("tab6b", t6b), ("tab7_earlier", t7), ("tab8", t8), ("tab10", t10)]
 
 

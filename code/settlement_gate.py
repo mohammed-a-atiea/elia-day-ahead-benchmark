@@ -7,6 +7,7 @@ Paired moving-block bootstrap on the cost differences between models.
 """
 import glob
 import numpy as np, pandas as pd
+from config import validated
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 G = _ROOT
@@ -23,7 +24,7 @@ for j, t in enumerate(["load", "wind", "pv"]):
     base[f"numpy_multi|{t}"] = M[:, :, j].mean(0)
 base["oracle|load"] = base.y_load; base["oracle|wind"] = base.y_wind; base["oracle|pv"] = base.y_pv
 
-pr = pd.read_csv(f"{G}/data/extracts/imbprices.csv", parse_dates=["datetime"])
+pr = validated(pd.read_csv(f"{G}/data/extracts/imbprices.csv", parse_dates=["datetime"]))
 pr["imbalanceprice"] = pd.to_numeric(pr["imbalanceprice"], errors="coerce")
 hourly = pr.set_index("datetime")["imbalanceprice"].resample("h").mean()
 base["ts"] = pd.to_datetime(base.ts, utc=True)

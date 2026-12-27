@@ -41,7 +41,7 @@ for key in ["long|Ridge_nowx", "short|Ridge_nwp", "long|MLP_nowx", "short|MLP_nw
 for st, lab in [("raw", "Network, raw targets"), ("phys", "Network, physics targets"),
                 ("raw_nwp", "Network, raw targets, with weather"), ("phys_nwp", "Network, physics targets, with weather")]:
     rows5.append([lab] + [f1(nets[(st, t)]) for t in ["load", "wind", "pv"]])
-write("tab5", "Day-ahead accuracy at the gate-closure origin, root-mean-square error in MW.",
+write("gate_tab5", "Day-ahead accuracy at the gate-closure origin, root-mean-square error in MW.",
       "Test block 2025-10-01 to 2026-10-25, 9,361 hours. Persistence rows are the same-hour and "
       "frozen-at-cutoff references. Network rows are the seed mean over ten initialisations of the "
       "shared single-task net; the physics rows score megawatts after the exact inverse transformation.",
@@ -56,7 +56,7 @@ for _, x in bs.iterrows():
     res = "yes" if (x.both_lo > 0 or x.both_hi < 0) else "no"
     rows6.append([x["set"].replace("_", " + "), x["target"], f1(sm), f1(mm),
                   f"{x.mse_diff/1e3:+,.1f}", f"[{x.both_lo/1e3:,.1f}, {x.both_hi/1e3:,.1f}]", res])
-write("tab6b", "Multi-task against single-task at the gate-closure origin, ten seeds.",
+write("gate_tab6b", "Multi-task against single-task at the gate-closure origin, ten seeds.",
       "Difference is the paired change in mean squared error, multi-task minus single-task, in "
       "thousands of MW squared; positive means the multi-task net is worse. Intervals are 95 per cent, "
       "from a two-dimensional bootstrap over seeds and 168-hour moving blocks, 1,000 replicates. The "
@@ -78,7 +78,7 @@ for tgt in ["wind", "pv"]:
 for tgt in ["wind", "pv"]:
     rows8.append(["short nwp", tgt, "Network", f1(nets[("raw_nwp", tgt)]), f1(nets[("phys_nwp", tgt)]),
                   f"{nets[('phys_nwp', tgt)]-nets[('raw_nwp', tgt)]:+,.1f}"])
-write("tab8", "Physics-guided targets against raw megawatt targets, three learners.",
+write("gate_tab8", "Physics-guided targets against raw megawatt targets, three learners.",
       "Targets standardised on the training block in every arm; identical features within a "
       "representation, identical splits and budgets. Physics megawatts are the predicted clear-sky index "
       "times the clear-sky envelope and the predicted implied speed through the power curve. MLP rows "
@@ -93,7 +93,7 @@ for _, x in s.iterrows():
     rows9.append([x.model, f1(x.net_rmse), f"{x.bias:+,.1f}", f1(x.DA), f1(x.IMB), f1(x.TOT),
                   "--" if pd.isna(x.rank_TOT) else str(int(x.rank_TOT)),
                   "--" if pd.isna(x.rank_RMSE) else str(int(x.rank_RMSE))])
-write("tab9", "Settlement at the gate-closure origin, million euro over the test block.",
+write("gate_tab9", "Settlement at the gate-closure origin, million euro over the test block.",
       "Day-ahead term is the scheduled net load bought at the realised day-ahead price; imbalance term "
       "is the residual settled at Elia's single imbalance price; total is their sum. Perfect foresight "
       "is the bound and is excluded from the ranking. No pairwise difference between models resolves "
@@ -108,7 +108,7 @@ for reg in ["negative-spread months", "positive-spread months"]:
     rows10.append(["\\emph{%s (%.0f h, mean spread %+.2f EUR/MWh)}" % (reg, d.hours.iloc[0], d.mean_spread.iloc[0]), "", "", ""])
     for _, x in d.iterrows():
         rows10.append(["\\quad " + x.model, f1(x.rmse), f1(x.spread_cost), f1(x.tot_meur)])
-write("tab10", "Settlement cost by day-ahead to imbalance spread regime.",
+write("gate_tab10", "Settlement cost by day-ahead to imbalance spread regime.",
       "The block is split by the sign of the monthly mean spread: five negative months, 3,672 hours; "
       "nine positive months, 5,689 hours. Rows are ordered by total cost within each regime. The rank "
       "correlation between accuracy and cost is minus 0.371 in the negative regime and plus 0.371 in "
@@ -121,7 +121,7 @@ n_ = pd.read_csv(f"{G}/results/spatial_wind_nn_union.csv")
 rows11 = []
 for v, lab in [("centroid", "Centroid, one point"), ("fivepoint", "Five points"), ("weighted", "Capacity-weighted mean")]:
     rows11.append([lab, f1(r_[r_.variant == v].rmse.iloc[0]), f1(n_[n_.variant == v].rmse_mean.iloc[0])])
-write("tab11", "Where the weather is read: wind error against the spatial input.",
+write("gate_tab11", "Where the weather is read: wind error against the spatial input.",
       "Same gate closure, same lead alignment, same features otherwise; short window, test block "
       "2025-10-01 to 2026-10-25. The centroid row reads 857.0 MW against 860.7 MW in Table 5 because "
       "this run is restricted to hours where all five points exist. Network rows are the seed mean over "

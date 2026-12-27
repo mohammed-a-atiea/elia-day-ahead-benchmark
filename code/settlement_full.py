@@ -8,6 +8,7 @@ difference in total cost.
 """
 import glob, json, itertools
 import numpy as np, pandas as pd
+from config import validated
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 G = _ROOT
@@ -39,7 +40,7 @@ dap = das.combine_first(dr).reindex(b.index)
 print("DA coverage from archive %d, after Drive completion %d of %d" % (
     int(das.reindex(b.index).notna().sum()), int(dap.notna().sum()), len(b)))
 
-pr = pd.read_csv(f"{G}/data/extracts/imbprices.csv", parse_dates=["datetime"])
+pr = validated(pd.read_csv(f"{G}/data/extracts/imbprices.csv", parse_dates=["datetime"]))
 pr["imbalanceprice"] = pd.to_numeric(pr["imbalanceprice"], errors="coerce")
 imb = pr.set_index("datetime")["imbalanceprice"].resample("h").mean().reindex(b.index)
 ok = dap.notna() & imb.notna()

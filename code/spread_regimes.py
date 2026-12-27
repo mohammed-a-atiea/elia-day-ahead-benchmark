@@ -8,6 +8,7 @@ and ranks the models inside each, then repeats over the whole available price re
 """
 import glob, json
 import numpy as np, pandas as pd
+from config import validated
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 G = _ROOT
@@ -32,7 +33,7 @@ def drive(path):
 dr = pd.concat([drive(f"{G}/data/drive_b.csv"), drive(f"{G}/data/drive_a.csv")]); dr = dr[~dr.index.duplicated()]
 dap_all = das.combine_first(dr).sort_index()
 def imb(path):
-    d = pd.read_csv(path, parse_dates=["datetime"])
+    d = validated(pd.read_csv(path, parse_dates=["datetime"]))
     return pd.to_numeric(d.set_index("datetime").imbalanceprice, errors="coerce").resample("h").mean()
 imb_all = pd.concat([imb(f"{G}/data/extracts/imbprices_val.csv"),
                      imb(f"{G}/data/extracts/imbprices.csv")])

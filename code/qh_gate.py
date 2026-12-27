@@ -7,6 +7,7 @@ series. Compared with the same models settled hourly.
 """
 import glob, json
 import numpy as np, pandas as pd
+from config import validated
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 G = _ROOT
@@ -31,7 +32,7 @@ def drive(path):
     t = pd.to_datetime(d["MTU (UTC)"].str.split(" - ").str[0], format="%d/%m/%Y %H:%M:%S", utc=True)
     return pd.Series(pd.to_numeric(d["Day-ahead Price (EUR/MWh)"], errors="coerce").values, index=t).sort_index()
 daq = pd.concat([drive(f"{G}/data/drive_b.csv"), drive(f"{G}/data/drive_a.csv")]); daq = daq[~daq.index.duplicated()].sort_index()
-pr = pd.read_csv(f"{G}/data/extracts/imbprices.csv", parse_dates=["datetime"])
+pr = validated(pd.read_csv(f"{G}/data/extracts/imbprices.csv", parse_dates=["datetime"]))
 imbq = pd.to_numeric(pr.set_index("datetime").imbalanceprice, errors="coerce").sort_index()
 print("quarterly DA coverage in block %.1f%%, imbalance %.1f%%" % (
     100 * daq.reindex(q.index).notna().mean(), 100 * imbq.reindex(q.index).notna().mean()))

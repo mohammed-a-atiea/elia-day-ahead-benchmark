@@ -30,12 +30,14 @@ not superseded.
 |---|---|---|
 | Table 1, data sources | `code/tables.py` | `data/DATASET_CARD.md`, `data/dataset_report.json` |
 | Table 2, coverage | `code/tables.py` | `data/dataset_report.json`, `data/nwp_gate.csv`, `data/nwp_gate_provenance.jsonl` |
+| Table 2b, feature anchors | `code/tables.py` | `data/features.csv.gz` |
 | Table 3, splits | `code/tables.py` | `data/features.csv.gz`, `results/baselines_clean_load.csv` |
 | Table 4, baselines | `code/tables_v8_std.py` | `results/baselines_v8_std.csv` |
 | Table 5, 5b, physics-guided | `code/tables_v8.py` | `results/phys_table.csv`, `results/mt_gate_rescored.csv` |
 | Table 5c, ceiling sensitivity | `code/tables_v8.py` | `results/ceiling_sensitivity.csv` |
 | Table 6, multi-task grid | `code/tables_v8.py` | `results/mt_gate_rescored.csv` |
 | Table 6b, bootstrap | `code/tables_v8.py` | `results/mt_bootstrap_2d_corrected.csv` |
+| Table 6c, block-length intervals | `code/tables_v8.py` | `results/mt_bootstrap_2d_block24.csv`, `results/mt_bootstrap_2d_block168.csv`, `results/mt_bootstrap_2d_block336.csv` |
 | Table 7, with and without weather | `code/tables_v8_std.py` | `results/baselines_v8_std.csv`, `results/boosting_components.csv` |
 | Table 8, feasibility screens | `code/tables.py` | `results/feasibility.json` |
 | Table 9, settlement | `code/tables_v8.py` | `results/settlement_gate_two_stage.csv`, `results/settlement_boosting.csv` |
@@ -91,11 +93,11 @@ python3 code/settlement_full.py      # settlement at realised prices
 for m in base_low base_high excl incl_low incl_high; do python3 code/wind_inverse_sensitivity.py $m; done
 for s in 43 44; do MLPSEED=$s python3 code/wind_inverse_sensitivity.py base_low; done
 python3 code/wind_inverse_tabulate.py  # the two wind-inverse tables
-python3 code/tables.py                # Tables 1, 2, 3, 8, and the earlier-pipeline 4 and 7
+python3 code/tables.py                # Tables 1, 2, 2b, 3, 8, and the earlier-pipeline 4 and 7
 python3 code/tables_v8_std.py         # Tables 4 and 7
-python3 code/tables_v8.py             # Tables 5, 5b, 5c, 6, 6b, 9, 10, 11
-# optional: code/tables_gate.py writes an earlier set of fragments under the same names as the
-# paper's (tab5, tab6b, tab8, tab9, tab10, tab11), so run it in a scratch copy if you want them
+python3 code/tables_v8.py             # Tables 5, 5b, 5c, 6, 6b, 6c, 9, 10, 11
+# optional: code/tables_gate.py regenerates the gate-closure working tables under gate_* names;
+# nothing the paper includes is written by it, and it overwrites nothing the paper includes
 python3 code/table_map.py             # the mapping above, read from the table files
 python3 code/fig1_v8.py; python3 code/figures_paper.py; python3 code/fig3_v8.py; python3 code/figs_v8.py; python3 code/figs_cost_v8.py  # Figures 1 to 8
 
@@ -105,9 +107,9 @@ numpy 2.2.6, pandas 2.3.3, scikit-learn 1.7.2, matplotlib 3.10.9). scikit-learn 
 although the other eleven can.
 ```
 
-The manuscript source and the PDF built from it are not part of this tree; they travel with the
-submission and the archived deposit, which is where `main.tex`, `main.pdf` and the build record in
-`BUILD.md` belong together. The table and figure scripts write their output into `manuscript/tables/`
+The manuscript source and the PDF built from it are in `manuscript/`: `main.tex`, the fragments in
+`manuscript/tables/`, the figures in `manuscript/figures/`, and `main.pdf`, which is the file built
+from that source. The table and figure scripts write their output into `manuscript/tables/`
 and `manuscript/figures/`, which they create if absent, so a fresh clone regenerates the fragments
 and figures without editing anything. The build is `pdflatex` twice, single column, with no
 shell-escape or external tool requirement.

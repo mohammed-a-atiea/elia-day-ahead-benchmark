@@ -47,3 +47,16 @@ def figure(name):
 def ensure_dirs():
     for d in (RESULTS, FIGURES, RAW):
         os.makedirs(d, exist_ok=True)
+
+
+def validated(df):
+    """Keep only the rows Elia marks Validated.
+
+    Every row of both price extracts is Validated today, so this changes nothing in the
+    results; it is here so that a preliminary row, if one ever appears in a fresh extract,
+    cannot enter a settlement number silently.
+    """
+    if "qualitystatus" not in df.columns:
+        return df
+    keep = df["qualitystatus"].astype(str).str.strip().str.lower() == "validated"
+    return df[keep].reset_index(drop=True)

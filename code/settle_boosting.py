@@ -7,6 +7,7 @@ short window with day-1 NWP, the information set of the weather-driven rows they
 Histogram boosting splits on feature ranks, so the target is standardised and the inputs are not.
 """
 import json, numpy as np, pandas as pd
+from config import validated
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -57,7 +58,7 @@ def drive(path):
 dr = pd.concat([drive(f"{G}/data/drive_b.csv"), drive(f"{G}/data/drive_a.csv")]).sort_index()
 dr = dr[~dr.index.duplicated()]
 dap = das.combine_first(dr).reindex(bt.index)
-pr = pd.read_csv(f"{G}/data/extracts/imbprices.csv", parse_dates=["datetime"])
+pr = validated(pd.read_csv(f"{G}/data/extracts/imbprices.csv", parse_dates=["datetime"]))
 pr["imbalanceprice"] = pd.to_numeric(pr["imbalanceprice"], errors="coerce")
 imb = pr.set_index("datetime")["imbalanceprice"].resample("h").mean().reindex(bt.index)
 ok = dap.notna() & imb.notna()

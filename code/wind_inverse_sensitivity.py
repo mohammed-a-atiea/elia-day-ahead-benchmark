@@ -10,7 +10,7 @@ Modes:
 """
 import sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from config import (ALIGNED, DATASET_REPORT, ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, CODE, result, figure)
+from config import (ALIGNED, DATASET_REPORT, NWP, ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, CODE, result, figure)
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import Ridge

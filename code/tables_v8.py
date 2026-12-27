@@ -17,7 +17,7 @@ def frag(name, colspec, header, rows, source, bold=True):
 
 R = pd.read_csv(f"{G}/results/mt_gate_rescored.csv")
 nets = R[R.model == "single-task"].groupby(["set", "target"]).rmse_mw.mean()
-bs = pd.read_csv(f"{G}/results/mt_bootstrap_2d_corrected.csv")
+bs = pd.read_csv(f"{G}/results/mt_bootstrap_2d_block168.csv")
 rows = []
 for _, x in bs.iterrows():
     mm = R[(R.model == "multi-task") & (R.set == x["set"]) & (R.target == x["target"])].rmse_mw.mean()
@@ -25,7 +25,7 @@ for _, x in bs.iterrows():
                  f"{x.mse_diff/1e3:+,.1f}", f"[{x.both_lo/1e3:,.1f}, {x.both_hi/1e3:,.1f}]",
                  "yes" if (x.both_lo > 0 or x.both_hi < 0) else "no"])
 frag("v8_tab6b", "llrrrrl", ["Representation", "Target", "Single", "Multi", "Change", "95\\% interval", "Resolved"],
-     rows, "results/mt_bootstrap_2d_corrected.csv")
+     rows, "results/mt_bootstrap_2d_block168.csv")
 
 s = pd.read_csv(f"{G}/results/settlement_gate_two_stage.csv")
 rows = [[x.model, f1(x.net_rmse), f"{x.bias:+,.1f}", f1(x.DA), f1(x.IMB), f1(x.TOT),
@@ -130,7 +130,39 @@ def mt_grid_frag(name):
                            "Seed sd", "Seeds worse"], rows, "results/mt_gate_rescored.csv")
 
 
+def boot_frag(name):
+    """The twelve multi-task cells, with the two-dimensional interval at each block length.
+
+    Intervals are the seed-and-block intervals (both_lo, both_hi) of the three bootstrap files,
+    on the paired difference in mean squared error in thousands of MW squared, multi-task minus
+    single-task. A cell counts as resolved at a block length when its interval excludes zero.
+    """
+    files = [("24", "mt_bootstrap_2d_block24.csv"), ("168", "mt_bootstrap_2d_block168.csv"),
+             ("336", "mt_bootstrap_2d_block336.csv")]
+    D = {k: pd.read_csv(f"{G}/results/{f}").set_index(["set", "target"]) for k, f in files}
+    labels = [("raw", "raw"), ("phys", "phys"), ("raw_nwp", "raw + nwp"), ("phys_nwp", "phys + nwp")]
+    rows = []
+    for s, lab in labels:
+        for tgt in ("load", "wind", "pv"):
+            cells, allres, clearance = [], True, 1.0
+            for k, _ in files:
+                lo, hi = D[k].loc[(s, tgt), ["both_lo", "both_hi"]]
+                res = (lo > 0) or (hi < 0)
+                allres = allres and res
+                width = hi - lo
+                if res and width > 0:
+                    clearance = min(clearance, abs(lo if lo > 0 else hi) / width)
+                cells.append(f"[{lo/1000:.1f}, {hi/1000:.1f}]")
+            mark = "no" if not allres else ("marginal" if clearance < 0.05 else "yes")
+            rows.append([lab, tgt] + cells + [mark])
+    frag(name, "llrrrrl",
+         ["Representation", "Target", "24 h", "168 h", "336 h", "All three"],
+         rows, "results/mt_bootstrap_2d_block24.csv, mt_bootstrap_2d_block168.csv and "
+               "mt_bootstrap_2d_block336.csv")
+
+
 phys_frag("v8_tab5", "pv")
 phys_frag("v8_tab5b", "wind")
 ceil_frag("v8_tab5c")
 mt_grid_frag("v8_tab6")
+boot_frag("v8_tab6c")
