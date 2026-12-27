@@ -207,9 +207,9 @@ def t2c():
         ["Rolling statistics of the target series", "windows ending at 10:00 local", "11:00 local",
          "the end of the interval", "as above", "as above"],
         ["Archived weather fields", "the delivery hour", "the end of that hour",
-         "4 to 6 h after the 00Z run", "Open-Meteo single-runs archive", "11 h"],
+         "4 to 6 h after the 00Z run", "Open-Meteo single-runs archive", "4 to 7 h"],
         ["Derived weather features", "the delivery hour", "the end of that hour",
-         "as the fields they come from", "the same run", "11 h"],
+         "as the fields they come from", "the same run", "4 to 7 h"],
         ["Lead time", "the gate closure", "12:00", "in advance", "not an input, a recorded column",
          "none"],
         ["Persistence columns", "the delivery hour", "the end of that hour", "24 h after the hour",
@@ -467,7 +467,7 @@ def t8():
         ["Hourly net-load ramp, $|$change$|$ $>$ 1,000 MW", f"{f['net_load_ramp']['n']:,}",
          f"{f['net_load_ramp']['gt1000']:,}",
          f"{100 * f['net_load_ramp']['gt1000'] / f['net_load_ramp']['n']:.1f}\\%",
-         f"p99 = {f['net_load_ramp']['p99']:,.0f} MW/h"],
+         f"p99 of the signed change = {f['net_load_ramp']['p99']:,.0f} MW/h"],
     ]
     return dict(
         caption="Physical feasibility screens on the assembled dataset, 53,185 hours.",

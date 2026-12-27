@@ -1,6 +1,6 @@
 # Building the manuscript
 
-The paper is one LaTeX source, `main.tex`, with seventeen table fragments in `tables/` and ten
+The paper is one LaTeX source, `main.tex`, with nineteen table fragments in `tables/` and ten
 figures in `figures/`.
 
 ## Command

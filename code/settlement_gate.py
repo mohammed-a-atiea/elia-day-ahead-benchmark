@@ -57,7 +57,7 @@ for name, pre in MODELS.items():
     cost = delta * price.values
     costs[name] = cost
     rows.append(dict(model=name, net_rmse=float(np.sqrt(np.mean(delta ** 2))),
-                     net_mae=float(np.mean(np.abs(delta))), bias=float(np.mean(net_fc - net_act)),
+                     net_mae=float(np.mean(np.abs(delta))), bias=float(np.mean(net_act - net_fc)),
                      cost_meur=float(cost.sum() / 1e6), abs_gwh=float(np.abs(delta).sum() / 1e3),
                      eur_per_mwh=float(cost.sum() / np.abs(delta).sum()),
                      short_gwh=float(delta[delta > 0].sum() / 1e3),
