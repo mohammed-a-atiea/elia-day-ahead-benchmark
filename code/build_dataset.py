@@ -4,7 +4,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from config import (ALIGNED, DATASET_REPORT,
                    IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
-                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, raw, result, figure)
 import json
 import numpy as np
 import pandas as pd
@@ -44,6 +44,11 @@ if "--report-only" in sys.argv:
     sys.exit(0)
 
 SRC = raw("elia_solar_wind_load_hourly_2020-09-30_to_2026-10-25-6adbaf1d.csv")
+if not os.path.exists(SRC):
+    sys.exit("missing " + os.path.relpath(SRC, ROOT) + ": the raw quarter-hourly Elia extract is not\n"
+             "distributed with the repository. Place the portal extract at that path, or run\n"
+             "    python3 code/build_dataset.py --report-only\n"
+             "to rebuild the report from the shipped aligned file.")
 OUT = ALIGNED
 
 df = pd.read_csv(SRC, parse_dates=["datetime_utc"])
