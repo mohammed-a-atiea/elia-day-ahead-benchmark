@@ -361,3 +361,7 @@ build it describes.
   neither, Europe PMC has no record, and the publisher's page shows "Published: 20 December 2026"
   with no volume or article number. The entry is left as it stands, and this line records that the
   check was made rather than missed.
+- Section 5.8 called the demeaned part "a sum of centred products and not a covariance" while Sections
+  4.8 and 5.6 and the Discussion call the same object a covariance three times. One word now covers
+  all four: Section 5.8 defines it as the covariance term in its unnormalised sense, a sum of centred
+  products in million euro and not divided by the number of hours, and the other three stand.
