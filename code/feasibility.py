@@ -34,6 +34,21 @@ _idx = (df["pv_mw"] / env_pv)[env_pos]
 out["pv_index_exceedances_env_gt_1mw"] = int((_idx > 1.0).sum())
 out["pv_index_clipped_at_1p2_env_gt_1mw"] = int((_idx > 1.2).sum())
 out["pv_index_max_env_gt_1mw"] = round(float(_idx.max()), 1)
+
+# the back-transformation of Section 5.2: realised index, clipped to [0, 1.2], times the envelope,
+# and where the reconstruction error comes from
+_rec_idx = (df["pv_mw"] / env_pv).clip(lower=0.0, upper=1.2)
+_rec = _rec_idx * env_pv
+_err = (df["pv_mw"] - _rec)[day]
+_sse = float(np.sum(_err ** 2))
+_clip = day & (env_pv > 1.0) & ((df["pv_mw"] / env_pv) > 1.2)
+_sub = day & (env_pv <= 1.0)
+out["pv_recon_rmse_daylight_mw"] = round(float(np.sqrt(_sse / int(day.sum()))), 2)
+out["pv_recon_hours_clipped"] = int(_clip.sum())
+out["pv_recon_hours_below_1mw"] = int(_sub.sum())
+out["pv_recon_hours_exact"] = int((day & ~_clip & ~_sub).sum())
+out["pv_recon_share_sse_clipped"] = round(float(np.sum(_err[_clip] ** 2) / _sse), 3)
+out["pv_recon_share_sse_below_1mw"] = round(float(np.sum(_err[_sub] ** 2) / _sse), 3)
 out["pv_hours_env_gt_1mw"] = int(env_pos.sum())
 
 

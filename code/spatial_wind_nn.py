@@ -29,6 +29,7 @@ w_off = off / (off + on); w_on = 1 - w_off
 F["ws_weighted"] = w_off * 0.5 * (F[pts[0]] + F[pts[1]]) + w_on * 0.5 * (F[pts[2]] + F[pts[3]])
 allp = F[["wind_speed_100m"] + pts]; F["ws_spread"] = allp.max(axis=1) - allp.min(axis=1)
 DESIGN = sys.argv[1] if len(sys.argv) > 1 else "union"
+CLEAN = len(sys.argv) > 2 and sys.argv[2] == "clean"
 BLOCKS = CAL + (blk("load") + blk("wind") + blk("pv") if DESIGN == "union" else blk("wind"))
 VAR = {"centroid": NWP, "fivepoint": NWP + pts,
        "weighted": [c for c in NWP if c != "wind_speed_100m"] + ["ws_weighted", "ws_spread"]}
@@ -36,6 +37,10 @@ cov = F[pts].notna().all(axis=1).values
 tr = mask("2024-03-15", "2024-09-30") & F.nwp_ok.values & cov
 va = mask("2024-10-01", "2025-09-30") & F.nwp_ok.values & cov
 te = mask("2025-10-01", "2026-10-25") & F.nwp_ok.values & cov
+_mis = (pd.to_datetime(F.ts, utc=True).dt.strftime("%Y-%m-%d").values != F.delivery_day.astype(str).values)
+if CLEAN:
+    te = te & ~_mis
+    print("clean mode: %d test hours kept" % int(te.sum()))
 y = F.y_wind.values
 H1, H2, EPOCHS, LR, BATCH = 32, 16, 200, 3e-3, 256
 def train_net(Xtr, Ytr, Xva, Yva, seed):
@@ -78,4 +83,4 @@ for name, cols in VAR.items():
     print(name, rows[-1], flush=True)
 R = pd.DataFrame(rows); R["delta_vs_centroid"] = R.rmse_mean - R.loc[R.variant == "centroid", "rmse_mean"].iloc[0]
 print(R.round(1).to_string(index=False))
-R.to_csv(f"{G}/results/spatial_wind_nn_" + DESIGN + ".csv", index=False)
+R.to_csv(f"{G}/results/spatial_wind_nn_" + DESIGN + ("_clean" if CLEAN else "") + ".csv", index=False)

@@ -187,3 +187,38 @@ the 18:00 vintage. The operator's products are issued one and six hours after th
 read, so every target gives the operator an information advantage and no accuracy comparison against that
 row is at parity. The paragraph, the abstract and the docstring of code/build_elia_reference.py are
 corrected.
+
+## What the third referee's asks added
+
+A third report asked for an availability table, a derivation, a ramp table, the clipping shares, a
+sensitivity that drops the misaligned spatial hours, a weaker stale-run claim, an explicit treatment
+of multiple comparisons, two justifications and two provenance repairs. All of it is new material or
+new numbers; nothing already published changes.
+
+- Table 2c is the availability table: one row per feature family, with the interval the timestamp
+  labels, when that interval ends, when the value is available, what the source publishes, and the
+  margin to the 12:00 gate. The publication column carries the facts established in the earlier
+  verification: Elia's measured series are published daily, load refreshed through the mid-morning of
+  the following day and wind and solar the previous day; near-real-time series exist at five-minute
+  resolution with a lag of 12 to 45 minutes and are not used here; the weather run is available four
+  to six hours after 00Z, leaving an eleven-hour margin.
+- Table 12 puts ramp and calm hours side by side for each schedule. `ramp_cost_denominator.py` now
+  also writes the hours, the mean absolute spread, its standard deviation and the mean absolute error
+  for each regime, and the table is generated from that file.
+- The back-transformation of Section 5.2 is now decomposed: 346 hours (1.24 per cent of the 27,964
+  daylight hours) exceed the 1.2 clip and carry 92.8 per cent of the squared error, 206 hours (0.74
+  per cent) fall below the 1 MW threshold and carry 7.2 per cent, and the remaining 27,412 hours
+  reproduce realised output exactly. Total reconstruction error 2.62 MW. Written by
+  `feasibility.py` to `results/feasibility.json`.
+- The spatial comparison is recomputed without the 626 hours whose extra-point value comes from a run
+  two days before delivery. Ridge: 204.8 MW gain over the full block and 207.3 without them. Network:
+  275.6 and 279.7. Capacity-weighted variant: 187.5 and 190.1 for ridge, 234.0 and 237.7 for the
+  network. The sign and the size survive, so the paper no longer claims the misalignment can only
+  have hurt it.
+- Table 6b carries the interval on the root-mean-square change beside the interval on the
+  mean-squared change for every cell, and Section 5.3 states why the correction is stated rather than
+  applied.
+- Provenance: Table 5c's first column heading read "Clear-sky ceiling" and could be mistaken for a
+  data row; it is now "Ceiling", and its provenance line says that the Change column is computed in
+  the generator. Table 7's line now names `results/boosting_components.csv` as the source of its
+  three boosting cells.

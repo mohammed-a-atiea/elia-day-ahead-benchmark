@@ -40,8 +40,11 @@ for _, x in bs.iterrows():
     mm = R[(R.model == "multi-task") & (R.set == x["set"]) & (R.target == x["target"])].rmse_mw.mean()
     rows.append([x["set"].replace("_", " + "), x["target"], f1(nets[(x["set"], x["target"])]), f1(mm),
                  f"{x.mse_diff/1e3:+,.1f}", f"[{x.both_lo/1e3:,.1f}, {x.both_hi/1e3:,.1f}]",
+                 f"[{x.both_lo / (nets[(x['set'], x['target'])] + mm):+,.1f}, "
+                 f"{x.both_hi / (nets[(x['set'], x['target'])] + mm):+,.1f}]",
                  label(x["set"], x["target"])])
-frag("v8_tab6b", "llrrrrl", ["Representation", "Target", "Single", "Multi", "Change", "95\\% interval", "Resolved"],
+frag("v8_tab6b", "llrrrrrl", ["Representation", "Target", "Single", "Multi", "Change",
+                              "MSE interval", "RMSE interval", "Resolved"],
      rows, "results/mt_bootstrap_2d_block168.csv")
 
 s = pd.read_csv(f"{G}/results/settlement_gate_two_stage.csv")
@@ -127,8 +130,34 @@ def ceil_frag(name):
         label = label[0].upper() + label[1:]
         change = "--" if i == 0 else sgn(float(r.pv_rmse_mw) - base)
         rows.append([label, f"{float(r.kt_rmse):.3f}", f1(r.pv_rmse_mw), change])
-    frag(name, "lrrr", ["Clear-sky ceiling", "Index RMSE", "PV RMSE MW", "Change"], rows,
-         "results/ceiling_sensitivity.csv")
+    frag(name, "lrrr", ["Ceiling", "Index RMSE", "PV RMSE MW", "Change"], rows,
+         "results/ceiling_sensitivity.csv (written by ceiling_sensitivity.py); the Change column is "
+         "computed here as pv_rmse_mw less the first row")
+
+
+def ramp_frag(name):
+    """Ramp and calm hours side by side, one block per schedule.
+
+    The paragraph in Section 5.6 moves between hours, spread, error and cost; this puts the same
+    quantities in one place so a reader can check the ratio rather than take it.
+    """
+    d = pd.read_csv(f"{G}/results/ramp_cost_denominator.csv")
+    order = ["Persistence frozen", "Persistence lag24", "Ridge with weather", "Ridge no weather",
+             "Single-task neural", "Multi-task"]
+    d = d.set_index("model").loc[order]
+    rows = []
+    for m, r in d.iterrows():
+        for reg, suf in (("ramp", "ramp"), ("calm", "nonramp")):
+            rows.append([m if reg == "ramp" else "", reg,
+                         f"{int(r[suf + '_hours']):,}",
+                         f"{r[suf + '_mean_abs_spread']:.1f}",
+                         f"{r[suf + '_spread_sd']:.1f}",
+                         f"{r[suf + '_mean_abs_error']:,.1f}",
+                         f"{r[suf + '_MEUR']:,.1f}",
+                         f"{r[suf + '_EUR_per_MWh']:.2f}"])
+    frag(name, "llrrrrrr", ["Schedule", "Regime", "Hours", "Mean abs spread", "Spread sd",
+                            "Mean abs error", "Imbalance cost", "Cost per MWh"], rows,
+         "results/ramp_cost_denominator.csv")
 
 
 def mt_grid_frag(name):
@@ -183,3 +212,4 @@ phys_frag("v8_tab5b", "wind")
 ceil_frag("v8_tab5c")
 mt_grid_frag("v8_tab6")
 boot_frag("v8_tab6c")
+ramp_frag("v8_tab12_ramp")

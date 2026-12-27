@@ -71,7 +71,15 @@ for name, pre in MODELS.items():
     cost = d * imb.values / 1e6
     vol = np.abs(d)
     r, c = ramp, ~ramp
-    rows.append(dict(model=name, ramp_MEUR=cost[r].sum(), nonramp_MEUR=cost[c].sum(),
+    sp = (imb - dap).values   # the day-ahead to imbalance spread, the quantity the cost prices
+    rows.append(dict(model=name, ramp_hours=int(r.sum()), nonramp_hours=int(c.sum()),
+                     ramp_mean_abs_spread=float(np.mean(np.abs(sp[r]))),
+                     nonramp_mean_abs_spread=float(np.mean(np.abs(sp[c]))),
+                     ramp_spread_sd=float(np.std(sp[r], ddof=1)),
+                     nonramp_spread_sd=float(np.std(sp[c], ddof=1)),
+                     ramp_mean_abs_error=float(np.mean(vol[r])),
+                     nonramp_mean_abs_error=float(np.mean(vol[c])),
+                     ramp_MEUR=cost[r].sum(), nonramp_MEUR=cost[c].sum(),
                      ramp_MWh=vol[r].sum(), nonramp_MWh=vol[c].sum(),
                      ramp_EUR_per_MWh=cost[r].sum() * 1e6 / vol[r].sum(),
                      nonramp_EUR_per_MWh=cost[c].sum() * 1e6 / vol[c].sum(),

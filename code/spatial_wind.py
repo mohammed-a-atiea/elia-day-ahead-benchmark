@@ -45,6 +45,9 @@ F["ws_spread"] = allp.max(axis=1) - allp.min(axis=1)
 print("weighted mean vs centroid: corr %.3f, mean %.2f vs %.2f m/s, spread mean %.2f" % (
     F.ws_weighted.corr(F.wind_speed_100m), F.ws_weighted.mean(), F.wind_speed_100m.mean(), F.ws_spread.mean()))
 DESIGN = sys.argv[1] if len(sys.argv) > 1 else "union"
+# "clean" drops the hours whose extra-point value comes from a run two days before delivery
+# instead of one, i.e. the delivery hours whose UTC date is not the local delivery day.
+CLEAN = len(sys.argv) > 2 and sys.argv[2] == "clean"
 BLOCKS = CAL + (blk("load") + blk("wind") + blk("pv") if DESIGN == "union" else blk("wind"))
 VAR = {"centroid": NWP, "fivepoint": NWP + pts,
        "weighted": [c for c in NWP if c != "wind_speed_100m"] + ["ws_weighted", "ws_spread"]}
@@ -53,6 +56,10 @@ cov = F[pts].notna().all(axis=1).values & F.wind_speed_100m.notna().values
 print("hours covered by all five points: %d (short window only, the extra points start 2024-03-14)" % cov.sum())
 tr = mask("2024-03-15", "2024-09-30") & F.nwp_ok.values & cov
 va = mask(*VAL) & F.nwp_ok.values & cov; te = mask(*TEST) & F.nwp_ok.values & cov
+_mis = (pd.to_datetime(F.ts, utc=True).dt.strftime("%Y-%m-%d").values != F.delivery_day.astype(str).values)
+if CLEAN:
+    te = te & ~_mis
+    print("clean mode: %d test hours dropped, %d kept" % (int((mask(*TEST) & F.nwp_ok.values & cov & _mis).sum()), int(te.sum())))
 y = F.y_wind.values
 rows = []
 for name, cols in VAR.items():
@@ -68,4 +75,4 @@ for name, cols in VAR.items():
 R = pd.DataFrame(rows)
 R["delta_vs_centroid"] = R.rmse - R.loc[R.variant == "centroid", "rmse"].iloc[0]
 print(R.round(1).to_string(index=False))
-R.to_csv(f"{G}/results/spatial_wind_ridge_" + DESIGN + ".csv", index=False)
+R.to_csv(f"{G}/results/spatial_wind_ridge_" + DESIGN + ("_clean" if CLEAN else "") + ".csv", index=False)

@@ -190,6 +190,38 @@ def t2b():
 
 
 # ---------------------------------------------------------------- Table 3
+def t2c():
+    """Availability of each input against the day-ahead gate.
+
+    The protocol facts, not results: what each timestamp labels, when the interval it labels
+    ends, when the value is available, what the source actually publishes and when, and the
+    margin to the 12:00 gate on the day before delivery.
+    """
+    rows = [
+        ["Calendar terms", "the delivery hour", "the end of that hour", "in advance",
+         "none, fixed calendar", "always available"],
+        ["Levels of the target series", "the interval labelled 10:00 local", "11:00 local",
+         "the end of the interval", "Elia measured series, published daily; load refreshed "
+         "mid-morning, wind and solar the previous day", "1 h at the interval, longer at the product, "
+         "see the note"],
+        ["Rolling statistics of the target series", "windows ending at 10:00 local", "11:00 local",
+         "the end of the interval", "as above", "as above"],
+        ["Archived weather fields", "the delivery hour", "the end of that hour",
+         "4 to 6 h after the 00Z run", "Open-Meteo single-runs archive", "11 h"],
+        ["Derived weather features", "the delivery hour", "the end of that hour",
+         "as the fields they come from", "the same run", "11 h"],
+        ["Lead time", "the gate closure", "12:00", "in advance", "not an input, a recorded column",
+         "none"],
+        ["Persistence columns", "the delivery hour", "the end of that hour", "24 h after the hour",
+         "Elia measured series", "after the gate; baseline only, never an input"],
+    ]
+    return {"source": "the protocol of Sections 3, 4.1 and 4.9 (no result file)",
+            "colspec": ">{\\raggedright\\arraybackslash}p{2.3cm}>{\\raggedright\\arraybackslash}p{2.1cm}>{\\raggedright\\arraybackslash}p{1.7cm}>{\\raggedright\\arraybackslash}p{1.6cm}>{\\raggedright\\arraybackslash}p{3.3cm}>{\\raggedright\\arraybackslash}p{2.1cm}",
+            "header": ["Feature family", "Interval the timestamp labels", "Interval ends",
+                       "Available by", "Source publication", "Margin to the 12:00 gate"],
+            "rows": rows}
+
+
 def t3():
     """Split sizes of the gate-closure pipeline.
 
@@ -505,7 +537,7 @@ def emit(spec):
 # Only the fragments the manuscript includes: 1, 2, 2b, 3 and 8. The earlier-pipeline tables
 # (4, 5, 6, 6b, 7, 10) were built from result files that have no producer in this tree and are
 # not \input by main.tex, so they are no longer generated here.
-TABLES = [("tab1", t1), ("tab2", t2), ("tab2b", t2b), ("tab3", t3), ("tab8", t8)]
+TABLES = [("tab1", t1), ("tab2", t2), ("tab2b", t2b), ("tab2c", t2c), ("tab3", t3), ("tab8", t8)]
 
 
 def main():
