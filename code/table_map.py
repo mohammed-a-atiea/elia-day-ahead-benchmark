@@ -14,7 +14,7 @@ README = f"{G}/README.md"
 FILES = [("1", "tab1"), ("2", "tab2"), ("2b", "tab2b"), ("3", "tab3"), ("4", "tab4"), ("5", "v8_tab5"),
          ("5b", "v8_tab5b"), ("5c", "v8_tab5c"), ("6", "v8_tab6"), ("6b", "v8_tab6b"), ("6c", "v8_tab6c"),
          ("7", "tab7"), ("8", "tab8"), ("9", "v8_tab9"), ("10", "v8_tab_spatial"),
-         ("11", "v8_tab_regimes")]
+         ("11", "v8_tab_regimes"), ("11b", "v8_tab11b")]
 
 
 def from_fragments():

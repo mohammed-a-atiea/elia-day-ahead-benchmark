@@ -15,3 +15,9 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# LaTeX build products, the PDF is not committed
+manuscript/main.pdf
+manuscript/main.aux
+manuscript/main.log
+manuscript/main.out
