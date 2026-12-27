@@ -61,6 +61,10 @@ versions of Tables 4 and 7. The paper does not use them; its Tables 4 and 7 are 
 
 ## Reproducing
 
+The versions the archive was built and run with are in `env.txt`; the scripts import only those
+packages and the Python standard library, so an environment made from that file runs the block below
+as written.
+
 ```
 python3 code/build_dataset.py        # assembled hourly file from the Elia extracts
 python3 code/build_features.py       # feature file at the gate-closure origin
@@ -90,7 +94,8 @@ shell-escape or external tool requirement.
 
 In: the scripts above, the result files every table is generated from, the multi-task prediction
 arrays under `results/mt_preds/` that the bootstrap reads, the feature file and the assembled hourly
-file, the price extracts, the NWP archive and its provenance, and the correction log.
+file, the price extracts, the NWP archive and its provenance, the environment file `env.txt`, and the
+correction log.
 
 Out: the four raw quarter-hourly Elia measurement extracts. They are large and are redistributed by
 Elia under its own licence, so they are not shipped. The assembled hourly file
