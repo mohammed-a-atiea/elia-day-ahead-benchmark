@@ -365,3 +365,5 @@ build it describes.
   4.8 and 5.6 and the Discussion call the same object a covariance three times. One word now covers
   all four: Section 5.8 defines it as the covariance term in its unnormalised sense, a sum of centred
   products in million euro and not divided by the number of hours, and the other three stand.
+- Section 5.8's "used in its unnormalised sense throughout" becomes "for this term", because Section
+  4.7 uses the word in its normalised sense, where the covariances are means of products.
