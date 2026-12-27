@@ -215,9 +215,14 @@ new numbers; nothing already published changes.
   two days before delivery. Ridge: 204.8 MW gain over the full block and 207.3 without them. Network:
   275.6 and 279.7. Capacity-weighted variant: 187.5 and 190.1 for ridge, 234.0 and 237.7 for the
   network. The sign and the size survive, so the paper no longer claims the misalignment can only
-  have hurt it. Those four pairs are superseded by the re-indexing recorded under "V19 to V23" below,
-  where the same check gives 205.5 and 281.2 for the first two and 186.5 for the weighted ridge; the
-  numbers above describe the pre-re-index alignment and should not be quoted as current.
+  have hurt it. All four pairs describe the pre-re-index alignment and should not be quoted as
+  current. The re-indexing recorded under "V19 to V23" below gives the full-block gains, 205.9 MW for
+  ridge and 279.9 for the network, and Section 5.7 prints the same comparison without the 626 hours at
+  205.5, 281.2 and 186.5 MW against full-block 205.9, 279.9 and 186.9 for ridge, the network and the
+  capacity-weighted ridge. The capacity-weighted network is not printed in that paragraph;
+  `results/spatial_wind_nn_union.csv` and `results/spatial_wind_nn_union_clean.csv` give it as
+  247.5 MW over the full block and 249.2 MW without the 626 hours, replacing the 234.0 and 237.7
+  above.
 - Table 6b carries the interval on the root-mean-square change beside the interval on the
   mean-squared change for every cell, and Section 5.3 states why the correction is stated rather than
   applied.
