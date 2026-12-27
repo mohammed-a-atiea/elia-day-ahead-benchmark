@@ -1,7 +1,7 @@
 # Reproducibility archive
 
 Manuscript: "What day-ahead forecasting is worth: an open benchmark for solar, wind and load on the
-Belgian grid, and why the model matters less than the forecast".
+Belgian grid, and why forecast information mattered more than model choice".
 
 Repository: https://github.com/mohammed-a-atiea/elia-day-ahead-benchmark (public). This archive holds
 107 entries: 102 files and 5 directories. A DOI will be minted when the archive is deposited with
