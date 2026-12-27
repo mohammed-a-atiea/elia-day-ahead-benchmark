@@ -170,7 +170,7 @@ def ramp_frag(name):
                          f"{r[suf + '_MEUR']:,.1f}",
                          f"{r[suf + '_EUR_per_MWh']:.2f}"])
     frag(name, ">{\\raggedright\\arraybackslash}p{3.6cm}lrrrrrr",
-         ["Schedule", "Regime", "Hours", "Mean spread", "Spread sd",
+         ["Schedule", "Regime", "Hours", "Mean $|$spread$|$", "Spread sd",
                             "Mean error", "Cost MEUR", "EUR/MWh"], rows,
          "results/ramp_cost_denominator.csv")
 

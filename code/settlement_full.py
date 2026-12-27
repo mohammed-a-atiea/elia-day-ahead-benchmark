@@ -68,7 +68,7 @@ for name, pre in MODELS.items():
     da_term = (s * dap.values).sum() / 1e6
     imb_s = (delta * imb.values).sum() / 1e6
     tot[name] = s * dap.values + delta * imb.values
-    rows.append(dict(model=name, net_rmse=float(np.sqrt(np.mean(delta ** 2))), bias=float(np.mean(s - act)),
+    rows.append(dict(model=name, net_rmse=float(np.sqrt(np.mean(delta ** 2))), bias=float(np.mean(act - s)),
                      DA=da_term, IMB=imb_s, TOT=da_term + imb_s,
                      imb_short=float((delta * imb.values)[delta > 0].sum() / 1e6),
                      imb_long=float((delta * imb.values)[delta < 0].sum() / 1e6),
