@@ -1,5 +1,11 @@
 """24h-ahead forecasting pipeline: persistence / ridge / MLP per target, plus
 physical-feasibility checks. Every feature at time t comes from t-24 or earlier."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import json
 import numpy as np
 import pandas as pd
@@ -10,12 +16,12 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
 H = 24
-SRC = "/downloads/elia_aligned_hourly.csv"
+SRC = ALIGNED
 TARGETS = {"load_mw": "Load", "wind_mw": "Wind", "pv_mw": "PV"}
 
 df = pd.read_csv(SRC, index_col=0, parse_dates=True)
 df.index = pd.to_datetime(df.index, utc=True)
-report = json.load(open("/downloads/work/dataset_report.json"))
+report = json.load(open(DATASET_REPORT))
 imputed_ts = set(pd.to_datetime(report["imputed_timestamps"], utc=True))
 
 
@@ -102,7 +108,7 @@ for col, label in TARGETS.items():
           f"ridge_alpha={best[1]} mlp_iters={mlp.named_steps['mlpregressor'].n_iter_}")
 
 res = pd.DataFrame(results)
-res.to_csv("/downloads/work/results_table.csv", index=False)
+res.to_csv(os.path.join(RESULTS, "results_table.csv"), index=False)
 print("\n" + res.to_string(index=False))
 
 # ---------------- physical feasibility ----------------------------------------
@@ -152,8 +158,8 @@ feas["net_load_ramp_MW_per_h"] = {
     "hours_abs_gt_2000": int((ramp.abs() > 2000).sum()),
     "n_hours": int(len(ramp)),
 }
-json.dump(feas, open("/downloads/work/feasibility.json", "w"), indent=2)
+json.dump(feas, open(os.path.join(RESULTS, "feasibility.json"), "w"), indent=2)
 print("\n" + json.dumps(feas, indent=2))
-np.save("/downloads/work/preds.npy", np.array([1]))
+np.save(os.path.join(RESULTS, "preds.npy"), np.array([1]))
 import pickle
-pickle.dump(preds_store, open("/downloads/work/preds.pkl", "wb"))
+pickle.dump(preds_store, open(os.path.join(RESULTS, "preds.pkl"), "wb"))

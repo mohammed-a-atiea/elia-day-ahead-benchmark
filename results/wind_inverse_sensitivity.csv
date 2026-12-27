@@ -1,0 +1,6 @@
+treatment,description,persistence_rmse_mw,ridge_rmse_mw,mlp_rmse_mw,n_train_rows
+base_low,"Low branch, ambiguous hour excluded from the fit (as published)",1429.2271,1209.3833,1504.3079,34871
+base_high,"Cut-out branch, hour excluded from the fit",1429.2271,1210.1256,1557.722,34871
+excl,Hour treated as missing and dropped from the transformed series,1429.2271,1209.8771,1519.8914,34703
+incl_low,"Low branch, hour kept in the fit",1429.2271,1209.4304,1517.829,34872
+incl_high,"Cut-out branch, hour kept in the fit",1429.2271,1210.0215,1509.056,34872

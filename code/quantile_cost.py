@@ -1,4 +1,10 @@
 """Cost-aware quantile forecasting of net load, settled on the complete metric."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import json
 import numpy as np
 import da_price
@@ -7,12 +13,12 @@ from sklearn.linear_model import QuantileRegressor
 from sklearn.preprocessing import StandardScaler
 
 H, C_DA = 24, 80.0
-df = pd.read_csv("/downloads/elia_aligned_hourly.csv", index_col=0, parse_dates=True)
+df = pd.read_csv(ALIGNED, index_col=0, parse_dates=True)
 df.index = pd.to_datetime(df.index, utc=True)
-rep = json.load(open("/downloads/work/dataset_report.json"))
+rep = json.load(open(DATASET_REPORT))
 imputed = set(pd.to_datetime(rep["imputed_timestamps"], utc=True))
 
-h = json.load(open("/downloads/elia_raw/weather_nwp.json"))["hourly"]
+h = json.load(open(NWP))["hourly"]
 W = pd.DataFrame({k: v for k, v in h.items() if k != "time"},
                  index=pd.to_datetime(h["time"], utc=True)).reindex(df.index)
 W = W.drop(columns=[c for c in W.columns if W[c].isna().all()])
@@ -62,9 +68,9 @@ def prices(path, idx):
     return hh.marginalincrementalprice.values, hh.marginaldecrementalprice.values
 
 
-inc_v, dec_v = prices("/downloads/elia_raw/imbprices_val.csv", P["val"].index)
+inc_v, dec_v = prices(IMB_VAL, P["val"].index)
 DA_V = da_price.rate(P["val"].index)
-inc_t, dec_t = prices("/downloads/elia_raw/imbprices.csv", P["test"].index)
+inc_t, dec_t = prices(IMB, P["test"].index)
 DA_T = da_price.rate(P["test"].index)
 
 
@@ -184,7 +190,7 @@ pd.DataFrame({"window": ["validation"]*len(tau_h_val) + ["test"]*len(tau_h_test)
               "ts": list(P["val"].index) + list(P["test"].index),
               "tau_hour": np.concatenate([tau_h_val, tau_h_test]),
               "inc": np.concatenate([inc_v, inc_t]), "da": np.concatenate([DA_V, DA_T]),
-              "dec": np.concatenate([dec_v, dec_t])}).to_csv("/downloads/work/tau_hourly.csv", index=False)
+              "dec": np.concatenate([dec_v, dec_t])}).to_csv(os.path.join(RESULTS, "tau_hourly.csv"), index=False)
 
 # ---------- empirical tau sweep on validation ---------------------------------
 sweep = []
@@ -229,9 +235,9 @@ print(res.round(1).to_string(index=False))
 perfect = cost(yte, yte, inc_t, dec_t, DA_T)
 print(f"\nperfect foresight {perfect:.1f} M EUR; best previous model (MultiTask+NWP) read from dispatch_full.csv below")
 best = res.test_cost_MEUR.min()
-_mt = pd.read_csv("/downloads/work/dispatch_full.csv")
+_mt = pd.read_csv(os.path.join(RESULTS, "dispatch_full.csv"))
 _mt = float(_mt.loc[_mt.model == "MultiTask_nwp", "TOTAL_MEUR"].iloc[0])
 print(f"best schedule here {best:.1f}; gap closed vs MultiTask ({_mt:.1f}): {_mt-best:.1f} M EUR; "
       f"fraction of MultiTask->perfect gap: {(_mt-best)/(_mt-perfect)*100:.1f}%")
-res.to_csv("/downloads/work/quantile_cost.csv", index=False)
-sw.to_csv("/downloads/work/quantile_tau_sweep.csv", index=False)
+res.to_csv(os.path.join(RESULTS, "quantile_cost.csv"), index=False)
+sw.to_csv(os.path.join(RESULTS, "quantile_tau_sweep.csv"), index=False)

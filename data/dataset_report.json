@@ -16,7 +16,7 @@
   "negative_offshore_rows": 2979,
   "negative_offshore_min_mw": -30.9,
   "negative_offshore_median_mw": -11.4,
-  "wind_raw_min_mw": -23.299999999999997,
+  "wind_raw_min_mw": -23.3,
   "wind_clipped_min_mw": 0.0,
   "capacity_first": {
     "cap_wind_total_mw": 4309.63,
@@ -31,7 +31,7 @@
     "cap_wind_on_mw": 3728.59
   },
   "era5_nan_after_align": 0,
-  "output": "/downloads/elia_aligned_hourly.csv",
+  "output": "data/elia_aligned_hourly.csv",
   "cols": [
     "load_mw",
     "wind_onshore_mw",
@@ -80,7 +80,7 @@
       "std": 1521.07
     },
     "net_load_mw": {
-      "min": -630.6999999999989,
+      "min": -630.7,
       "max": 12970.7,
       "mean": 7000.91,
       "std": 2007.58

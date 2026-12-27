@@ -1,4 +1,10 @@
 """Publication figures, 300 dpi."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -12,11 +18,11 @@ plt.rcParams.update({"figure.dpi": 300, "savefig.dpi": 300, "font.size": 8,
                      "axes.grid": True, "grid.alpha": 0.25, "grid.linewidth": 0.5,
                      "axes.spines.top": False, "axes.spines.right": False,
                      "lines.linewidth": 1.0, "figure.autolayout": False})
-OUT = "/downloads/figs/"
+OUT = FIGURES + os.sep
 
-df = pd.read_csv("/downloads/elia_aligned_hourly.csv", index_col=0, parse_dates=True)
+df = pd.read_csv(ALIGNED, index_col=0, parse_dates=True)
 df.index = pd.to_datetime(df.index, utc=True)
-pr = pd.read_csv("/downloads/work/test_preds.csv", index_col=0, parse_dates=True)
+pr = pd.read_csv(os.path.join(RESULTS, "test_preds.csv"), index_col=0, parse_dates=True)
 pr.index = pd.to_datetime(pr.index, utc=True)
 
 # ---- Fig 1: dataset overview --------------------------------------------------
@@ -73,7 +79,7 @@ fig.tight_layout(); fig.savefig(OUT + "fig3_wind_nwp.png"); plt.close(fig)
 
 # ---- Fig 4: RMSE rank vs cost rank ------------------------------------------
 fig, ax = plt.subplots(figsize=(6.5, 3.2))
-_dd = pd.read_csv("/downloads/work/dispatch_full.csv")
+_dd = pd.read_csv(os.path.join(RESULTS, "dispatch_full.csv"))
 _dd = _dd[_dd.model != "Perfect foresight"]
 _lab = {"MultiTask_nwp": "MultiTask + NWP", "Ridge_nwp": "Ridge + NWP", "MLP_nwp": "MLP + NWP",
         "Persistence": "Persistence", "Ridge_nowx": "Ridge, no weather"}
@@ -92,7 +98,7 @@ ax.set_title("Two rankings, same models, same test period", loc="left")
 fig.tight_layout(); fig.savefig(OUT + "fig4_rank_divergence.png"); plt.close(fig)
 
 # ---- Fig 5: tau sweep -------------------------------------------------------
-sw = pd.read_csv("/downloads/work/quantile_tau_sweep.csv")
+sw = pd.read_csv(os.path.join(RESULTS, "quantile_tau_sweep.csv"))
 sw["tau"] = np.round(np.arange(0.50, 0.951, 0.05), 2)
 fig, ax = plt.subplots(1, 2, figsize=(6.5, 2.8))
 ax[0].plot(sw.tau, sw.val_cost, "-o", ms=3.5, color="#1f4e79")
@@ -114,7 +120,7 @@ fig.tight_layout(); fig.savefig(OUT + "fig5_tau_sweep.png"); plt.close(fig)
 
 # ---- Fig 6: cost decomposition ----------------------------------------------
 fig, ax = plt.subplots(figsize=(6.5, 2.9))
-d = pd.read_csv("/downloads/work/dispatch_full.csv")
+d = pd.read_csv(os.path.join(RESULTS, "dispatch_full.csv"))
 d = d[d.model != "Perfect foresight"].reset_index(drop=True)
 x = np.arange(len(d))
 for i, r in d.iterrows():

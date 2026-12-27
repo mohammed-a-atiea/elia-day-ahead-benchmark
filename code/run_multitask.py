@@ -1,4 +1,10 @@
 """Multi-task (shared trunk) vs single-task on identical inputs, same protocol."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import json
 import sys
 import numpy as np
@@ -10,9 +16,9 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
 H = 24
-df = pd.read_csv("/downloads/elia_aligned_hourly.csv", index_col=0, parse_dates=True)
+df = pd.read_csv(ALIGNED, index_col=0, parse_dates=True)
 df.index = pd.to_datetime(df.index, utc=True)
-rep = json.load(open("/downloads/work/dataset_report.json"))
+rep = json.load(open(DATASET_REPORT))
 imputed = set(pd.to_datetime(rep["imputed_timestamps"], utc=True))
 SPLITS = {"train": ("2020-10-09", "2024-09-30 23:59:59"),
           "val": ("2024-10-01", "2025-09-30 23:59:59"),
@@ -136,4 +142,4 @@ for rep_tag in mt["rep"].unique():
     mt.loc[sel, "skill_vs_single"] = [
         1 - r.rmse / base[r.target] for r in mt[sel].itertuples()]
 print(mt.drop(columns=["rmse"]).to_string(index=False))
-mt.to_csv(f"/downloads/work/multitask_{tag}.csv", index=False)
+mt.to_csv(fos.path.join(RESULTS, f"multitask_{tag}.csv"), index=False)

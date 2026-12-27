@@ -4,9 +4,15 @@ Rewired (2026-12): the earlier version settled at the documented constant of 80 
 never touched da_price, which is why it reported ~5.3 bn against the ~7.4 bn of the fixed-level
 table. It now reuses quantile_cost.py's features, splits, prices and cost function verbatim.
 """
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import numpy as np, pandas as pd
 
-src = open("/downloads/work/quantile_cost.py").read()
+src = open(os.path.join(RESULTS, "quantile_cost.py")).read()
 ns = {"__name__": "qc"}
 exec(src[:src.index("# ---------- tau from theory")], ns)   # features, splits, prices, models
 cost, to_mw, train_qmlp = ns["cost"], ns["to_mw"], ns["train_qmlp"]
@@ -43,4 +49,4 @@ print("rolling-selected test cost %.1f M EUR" % total)
 for t in sorted(set([tau_val, 0.50, 0.55, 0.95])):
     print("fixed tau %.2f  %.1f M EUR" % (t, cost(pv_test[t], yte, inc_t, dec_t, DA_T)))
 print("mean forecast  %.1f M EUR" % cost(to_mw(ns["train_mean"](Xtr, Ytr, Xva, Yva)(Xte)), yte, inc_t, dec_t, DA_T))
-pd.DataFrame({"block": range(len(chosen)), "tau": chosen}).to_csv("/downloads/work/rolling_tau.csv", index=False)
+pd.DataFrame({"block": range(len(chosen)), "tau": chosen}).to_csv(os.path.join(RESULTS, "rolling_tau.csv"), index=False)

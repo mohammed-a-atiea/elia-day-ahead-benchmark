@@ -1,6 +1,12 @@
 """Net-load error decomposition into component variances and covariances."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import numpy as np, pandas as pd, json
-z = np.load("/downloads/work/baselines2_preds.npz")
+z = np.load(os.path.join(RESULTS, "baselines2_preds.npz"))
 T = ["load_mw", "wind_mw", "pv_mw"]
 out = []
 for model in ["Ridge", "MLP (64-32)", "Gradient boosting", "Persistence (24 h)"]:
@@ -26,4 +32,4 @@ for model in ["Ridge", "MLP (64-32)", "Gradient boosting", "Persistence (24 h)"]
 r = pd.DataFrame(out)
 pd.set_option("display.width", 250)
 print(r.round(2).to_string(index=False))
-r.to_csv("/downloads/work/netload_covariance.csv", index=False)
+r.to_csv(os.path.join(RESULTS, "netload_covariance.csv"), index=False)

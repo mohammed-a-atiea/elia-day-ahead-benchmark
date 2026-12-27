@@ -1,0 +1,150 @@
+{
+ "product": "Open-Meteo Previous Runs API: forecast values from previous model runs, aligned to fixed lead-time offsets (the default previous-runs forecast product; not the reanalysis archive and not a named model)",
+ "endpoint": "https://previous-runs-api.open-meteo.com/v1/forecast",
+ "request": {
+  "latitude": 50.494,
+  "longitude": 4.495,
+  "hourly": [
+   "wind_speed_100m_previous_day1",
+   "wind_direction_100m_previous_day1",
+   "wind_speed_10m_previous_day1",
+   "wind_gusts_10m_previous_day1",
+   "temperature_2m_previous_day1",
+   "shortwave_radiation_previous_day1",
+   "cloud_cover_previous_day1",
+   "relative_humidity_2m_previous_day1",
+   "surface_pressure_previous_day1",
+   "boundary_layer_height_previous_day1"
+  ],
+  "start_date": "2024-02-01",
+  "end_date": "2026-10-25",
+  "timezone": "GMT",
+  "wind_speed_unit": "ms"
+ },
+ "request_url": "https://previous-runs-api.open-meteo.com/v1/forecast?latitude=50.494&longitude=4.495&hourly=wind_speed_100m_previous_day1,wind_direction_100m_previous_day1,wind_speed_10m_previous_day1,wind_gusts_10m_previous_day1,temperature_2m_previous_day1,shortwave_radiation_previous_day1,cloud_cover_previous_day1,relative_humidity_2m_previous_day1,surface_pressure_previous_day1,boundary_layer_height_previous_day1&start_date=2024-02-01&end_date=2026-10-25&timezone=GMT&wind_speed_unit=ms",
+ "request_provenance": "Reconstructed from the archived response, which does not store the query string: the field list and its order are the hourly_units order of the response, the wind speed unit follows from the m/s units recorded there, the date range from the first and last timestamps, and the timezone from utc_offset_seconds = 0. code/fetch_nwp.py re-issues exactly this request.",
+ "retrieval": {
+  "retrieved_at_utc": "2026-12-25T21:02:00Z",
+  "retrieved_at_source": "manuscript, Section 4.8",
+  "archived_file": "data/extracts/weather_nwp.json",
+  "sha256": "d8c6a4bab68d24b33e4c8dbdb0a29dbd299ee4d2c04c9f0286f5d3a1e9f29dcd",
+  "bytes": 1560907,
+  "hourly_steps": 23952,
+  "first_step": "2024-02-01 00:00:00+00:00",
+  "last_step": "2026-10-25 23:00:00+00:00",
+  "response_generationtime_ms": 372.1412420272827
+ },
+ "response_metadata": {
+  "latitude": 50.494,
+  "longitude": 4.495,
+  "elevation_m": 157.0,
+  "utc_offset_seconds": 0,
+  "timezone": "GMT",
+  "model": null,
+  "model_note": "The response carries no model identifier and the request did not name one, so the service's default chain supplied the values. No claim is made about which physical model produced them."
+ },
+ "fields": [
+  {
+   "name": "wind_speed_100m_previous_day1",
+   "unit": "m/s",
+   "non_null": 23583,
+   "first_valid": "2024-02-16 09:00:00+00:00",
+   "last_valid": "2026-10-25 23:00:00+00:00"
+  },
+  {
+   "name": "wind_direction_100m_previous_day1",
+   "unit": "\u00b0",
+   "non_null": 23583,
+   "first_valid": "2024-02-16 09:00:00+00:00",
+   "last_valid": "2026-10-25 23:00:00+00:00"
+  },
+  {
+   "name": "wind_speed_10m_previous_day1",
+   "unit": "m/s",
+   "non_null": 23952,
+   "first_valid": "2024-02-01 00:00:00+00:00",
+   "last_valid": "2026-10-25 23:00:00+00:00"
+  },
+  {
+   "name": "wind_gusts_10m_previous_day1",
+   "unit": "m/s",
+   "non_null": 23952,
+   "first_valid": "2024-02-01 00:00:00+00:00",
+   "last_valid": "2026-10-25 23:00:00+00:00"
+  },
+  {
+   "name": "temperature_2m_previous_day1",
+   "unit": "\u00b0C",
+   "non_null": 23952,
+   "first_valid": "2024-02-01 00:00:00+00:00",
+   "last_valid": "2026-10-25 23:00:00+00:00"
+  },
+  {
+   "name": "shortwave_radiation_previous_day1",
+   "unit": "W/m\u00b2",
+   "non_null": 23952,
+   "first_valid": "2024-02-01 00:00:00+00:00",
+   "last_valid": "2026-10-25 23:00:00+00:00"
+  },
+  {
+   "name": "cloud_cover_previous_day1",
+   "unit": "%",
+   "non_null": 23952,
+   "first_valid": "2024-02-01 00:00:00+00:00",
+   "last_valid": "2026-10-25 23:00:00+00:00"
+  },
+  {
+   "name": "relative_humidity_2m_previous_day1",
+   "unit": "%",
+   "non_null": 23952,
+   "first_valid": "2024-02-01 00:00:00+00:00",
+   "last_valid": "2026-10-25 23:00:00+00:00"
+  },
+  {
+   "name": "surface_pressure_previous_day1",
+   "unit": "hPa",
+   "non_null": 23952,
+   "first_valid": "2024-02-01 00:00:00+00:00",
+   "last_valid": "2026-10-25 23:00:00+00:00"
+  },
+  {
+   "name": "boundary_layer_height_previous_day1",
+   "unit": "m",
+   "non_null": 0,
+   "first_valid": "None",
+   "last_valid": "None"
+  }
+ ],
+ "missing": {
+  "wind_speed_100m_previous_day1": 369,
+  "wind_direction_100m_previous_day1": 369,
+  "boundary_layer_height_previous_day1": 23952,
+  "note": "The 100 m fields are missing for 2024-02-01 00:00 to 2024-02-16 08:00 UTC, 369 hours, all inside the training block; boundary layer height is present as a field and empty at every step."
+ },
+ "reproduction_check": {
+  "reissued_at_utc": "2026-12-27T06:42:00Z",
+  "window": "2024-02-16 00:00 to 2024-02-21 23:00 UTC, 144 hours",
+  "identical_fields": [
+   "wind_speed_100m_previous_day1",
+   "wind_direction_100m_previous_day1",
+   "wind_speed_10m_previous_day1",
+   "wind_gusts_10m_previous_day1",
+   "shortwave_radiation_previous_day1",
+   "cloud_cover_previous_day1",
+   "relative_humidity_2m_previous_day1"
+  ],
+  "differences": {
+   "temperature_2m_previous_day1": {
+    "max_abs": 0.1,
+    "mean": -0.056
+   },
+   "surface_pressure_previous_day1": {
+    "max_abs": 1.3,
+    "mean": -1.217
+   }
+  },
+  "elevation_m_now": 147.0,
+  "elevation_m_archived": 157.0,
+  "note": "The wind, gust, radiation, cloud and humidity series reproduce exactly; temperature differs by at most 0.1 C and surface pressure by at most 1.3 hPa, and the elevation field differs (157 m archived, 147 m now), so the coordinate is the reproducible locator and the model chain behind the default product has changed in some fields since the archive was written."
+ }
+}

@@ -1,18 +1,24 @@
 """10-seed single- vs multi-task comparison over all 18 cells, resumable."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import json, os, sys, time
 import numpy as np, pandas as pd
-sys.path.insert(0, "/downloads/work")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mtlib import *
 
-OUT = "/downloads/work/mt_seeds.csv"
-PRED = "/downloads/work/preds_mt"
+OUT = os.path.join(RESULTS, "mt_seeds.csv")
+PRED = os.path.join(RESULTS, "preds_mt")
 os.makedirs(PRED, exist_ok=True)
 BUDGET = float(sys.argv[1]) if len(sys.argv) > 1 else 90.0
 t_start = time.time()
 
 # ---- weather blocks -------------------------------------------------------
 def weather_frame():
-    h = json.load(open("/downloads/elia_raw/weather_centroid.json"))["hourly"]
+    h = json.load(open(WEATHER_CENTROID))["hourly"]
     W = pd.DataFrame({k: v for k, v in h.items() if k != "time"},
                      index=pd.to_datetime(h["time"], utc=True)).reindex(df.index)
     for c in W.columns:
@@ -24,7 +30,7 @@ def weather_frame():
     return W
 
 def nwp_frame():
-    h = json.load(open("/downloads/elia_raw/weather_nwp.json"))["hourly"]
+    h = json.load(open(NWP))["hourly"]
     W = pd.DataFrame({k: v for k, v in h.items() if k != "time"},
                      index=pd.to_datetime(h["time"], utc=True)).reindex(df.index)
     W = W.drop(columns=[c for c in W.columns if W[c].isna().all()])

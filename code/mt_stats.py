@@ -6,8 +6,14 @@ writes results/mt_seeds_summary.csv, the table Table 6 is built from, so that th
 reproducible from the shipped code: the seed-level statistics come from mt_seeds.csv and the interval
 columns come from the 168-hour bootstrap computed here.
 """
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import numpy as np, pandas as pd
-d = pd.read_csv("/downloads/work/mt_seeds.csv")
+d = pd.read_csv(os.path.join(RESULTS, "mt_seeds.csv"))
 sets = ["raw","physics","short_base","short_nwp","honest","perfect"]
 targets = ["load","wind","pv"]
 LENS = (24,72,168,336); NB = 1000
@@ -20,7 +26,7 @@ for s in sets:
         dif=mul.rmse.values-sng.rmse.values
         j=targets.index(k); es=[]; em=[]
         for sd in range(10):
-            z=np.load(f"/downloads/work/preds_mt/{s}_{sd}.npz")
+            z=np.load(os.path.join(RESULTS, "preds_mt", f"{s}_{sd}.npz"))
             es.append((z["ytrue"][:,j]-z["single"][:,j])**2); em.append((z["ytrue"][:,j]-z["multi"][:,j])**2)
         es=np.array(es); em=np.array(em); n=es.shape[1]
         out={"set":s,"target":k,"diff":round(float(dif.mean()),1)}
@@ -38,10 +44,10 @@ for s in sets:
             out[f"p{L}"]=round(float(2*min((boots<=0).mean(),(boots>=0).mean())),4)
         rows.append(out)
 r=pd.DataFrame(rows)
-r.to_csv("/downloads/work/mt_stats_raw.csv",index=False)
+r.to_csv(os.path.join(RESULTS, "mt_stats_raw.csv"),index=False)
 h=r.sort_values("p168").reset_index(drop=True)
 m=len(h); h["holm"]=np.minimum(np.maximum.accumulate((m-np.arange(m))*h.p168),1)
-h.to_csv("/downloads/work/mt_stats.csv",index=False)
+h.to_csv(os.path.join(RESULTS, "mt_stats.csv"),index=False)
 print(h[["set","target","diff","lo24","hi24","lo72","hi72","lo168","hi168","p168","lo336","hi336","holm"]].to_string(index=False))
 for L in LENS: print(f"block {L}: intervals above zero {int((h[f'lo{L}']>0).sum())}")
 print("Holm 5%:", int((h.holm<0.05).sum()), "| cells:", list(h.loc[h.holm<0.05].set+"_"+h.loc[h.holm<0.05].target))
@@ -66,5 +72,5 @@ for s_ in sets:
             sign_flip=bool((dif>0).any() and (dif<0).any()),
             pct=round(100*round(float(dif.mean()),1)/round(float(sng.rmse.mean()),1),1)))
 summ=pd.DataFrame(summ)
-summ.to_csv("/downloads/work/mt_seeds_summary.csv",index=False)
+summ.to_csv(os.path.join(RESULTS, "mt_seeds_summary.csv"),index=False)
 print("summary written:", len(summ), "cells; resolved at 168h:", int((summ.ci_lo>0).sum()))

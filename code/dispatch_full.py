@@ -1,14 +1,20 @@
 """Complete settlement: DA energy cost of scheduled volume + imbalance settlement.
 DA prices unreachable, so the DA term is a documented constant with exact sensitivity.
 Bias for the debiased variant is estimated on the VALIDATION window only."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import numpy as np
 import pandas as pd
 import da_price
 from sklearn.metrics import mean_squared_error
 
-exec(open("/downloads/work/dispatch_cost.py").read().split("# ---- prices")[0])
+exec(open(os.path.join(RESULTS, "dispatch_cost.py")).read().split("# ---- prices")[0])
 
-pr = pd.read_csv("/downloads/elia_raw/imbprices.csv", parse_dates=["datetime"])
+pr = pd.read_csv(IMB, parse_dates=["datetime"])
 pr = pr.set_index("datetime").sort_index()
 for c in ["marginalincrementalprice", "marginaldecrementalprice"]:
     pr[c] = pd.to_numeric(pr[c], errors="coerce")
@@ -108,5 +114,5 @@ for i in range(len(names)):
             if 0 < cs < 400:
                 print(f"  {a} vs {b}: {cs:.1f}")
 print("scheduled volume (TWh):", {k: round(v, 3) for k, v in V.items()})
-res.to_csv("/downloads/work/dispatch_full.csv", index=False)
-sens.to_csv("/downloads/work/dispatch_da_sensitivity.csv", index=False)
+res.to_csv(os.path.join(RESULTS, "dispatch_full.csv"), index=False)
+sens.to_csv(os.path.join(RESULTS, "dispatch_da_sensitivity.csv"), index=False)

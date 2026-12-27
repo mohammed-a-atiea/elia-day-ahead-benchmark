@@ -1,5 +1,11 @@
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import numpy as np, pandas as pd, glob, os, json
-d = pd.read_csv("/downloads/work/mt_seeds.csv")
+d = pd.read_csv(os.path.join(RESULTS, "mt_seeds.csv"))
 sets = ["raw","physics","short_base","short_nwp","honest","perfect"]
 targets = ["load","wind","pv"]
 out = []
@@ -13,7 +19,7 @@ for s in sets:
         # bootstrap on test hours, block length 168
         preds = []
         for sd in range(10):
-            z = np.load(f"/downloads/work/preds_mt/{s}_{sd}.npz")
+            z = np.load(os.path.join(RESULTS, "preds_mt", f"{s}_{sd}.npz"))
             j = targets.index(k)
             preds.append((z["single"][:,j], z["multi"][:,j], z["ytrue"][:,j]))
         n = len(preds[0][0]); L = 168
@@ -36,7 +42,7 @@ for s in sets:
             sign_flip=bool((dif.min()<0) and (dif.max()>0))))
 r = pd.DataFrame(out)
 r["pct"] = (100*r["diff"]/r["single_rmse"]).round(1)
-r.to_csv("/downloads/work/mt_seeds_summary.csv", index=False)
+r.to_csv(os.path.join(RESULTS, "mt_seeds_summary.csv"), index=False)
 pd.set_option("display.width", 200)
 print(r.to_string(index=False))
 print("\ncells where multi-task worse on mean:", int((r["diff"]>0).sum()), "of", len(r))

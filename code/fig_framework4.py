@@ -1,3 +1,9 @@
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -111,9 +117,9 @@ for ci in range(len(cols)-1):
                 arrowstyle="-|>", mutation_scale=7, linewidth=0.8, color="#555555",
                 shrinkA=0, shrinkB=0, zorder=1))
 
-fig.savefig("/downloads/figs/fig0_framework.png", dpi=600, facecolor="white")
-fig.savefig("/downloads/figs/fig0_framework.svg", facecolor="white")
-fig.savefig("/downloads/figs/fig0_framework.pdf", facecolor="white")
+fig.savefig(os.path.join(FIGURES, "fig0_framework.png"), dpi=600, facecolor="white")
+fig.savefig(os.path.join(FIGURES, "fig0_framework.svg"), facecolor="white")
+fig.savefig(os.path.join(FIGURES, "fig0_framework.pdf"), facecolor="white")
 
 fig.canvas.draw(); ren = fig.canvas.get_renderer()
 issues=[]

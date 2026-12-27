@@ -1,11 +1,17 @@
 """Quarter-hourly settlement of the existing hourly schedules against native 15-minute actuals and prices."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import numpy as np, pandas as pd
 from scipy.stats import spearmanr
 T0=pd.Timestamp("2025-10-01",tz="UTC"); T1=pd.Timestamp("2026-10-25 23:00",tz="UTC")
-df=pd.read_csv("/downloads/elia_aligned_hourly.csv",index_col=0,parse_dates=True); df.index=pd.to_datetime(df.index,utc=True)
+df=pd.read_csv(ALIGNED,index_col=0,parse_dates=True); df.index=pd.to_datetime(df.index,utc=True)
 
 # --- native 15-minute actuals -------------------------------------------------
-ld=pd.read_csv("/downloads/elia_raw/load.csv",encoding="utf-8-sig"); ld["datetime"]=pd.to_datetime(ld["datetime"],utc=True,errors="coerce")
+ld=pd.read_csv(os.path.join(RAW, "load.csv"),encoding="utf-8-sig"); ld["datetime"]=pd.to_datetime(ld["datetime"],utc=True,errors="coerce")
 ld=ld.groupby("datetime").totalload.sum()
 w=pd.read_csv(raw("wind_q.csv"),encoding="utf-8-sig",parse_dates=["datetime"])
 on=w[w.offshoreonshore=="Onshore"].groupby("datetime").measured.sum()
@@ -31,15 +37,18 @@ def load_da(p):
     d=pd.read_csv(p,dtype=str)
     t=pd.to_datetime(d["MTU (UTC)"].str.split(" - ").str[0],format="%d/%m/%Y %H:%M:%S",utc=True)
     return pd.Series(pd.to_numeric(d["Day-ahead Price (EUR/MWh)"],errors="coerce").values,index=t).sort_index()
-daq=pd.concat([load_da("/downloads/Document from Dr (1). Mohammed Ali"),load_da("/downloads/Document from Dr. Mohammed Ali")])
+# the two quarter-hourly ENTSO-E A44 exports for the Belgian bidding zone, 2025 and 2026;
+# not redistributed (the archive ships the hourly series in data/da_entsoe_be.json instead),
+# so they must be placed in data/raw/ under these names
+daq=pd.concat([load_da(raw("entsoe_a44_BE_2025.csv")),load_da(raw("entsoe_a44_BE_2026.csv"))])
 daq=daq[~daq.index.duplicated()].sort_index()
 def imb(p):
     d=pd.read_csv(p,parse_dates=["datetime"])
     for c in ["marginalincrementalprice","marginaldecrementalprice"]: d[c]=pd.to_numeric(d[c],errors="coerce")
     return d.set_index("datetime")[["marginalincrementalprice","marginaldecrementalprice"]]
-imbq=pd.concat([imb("/downloads/elia_raw/imbprices_val.csv"),imb("/downloads/elia_raw/imbprices.csv")]); imbq=imbq[~imbq.index.duplicated()].sort_index()
+imbq=pd.concat([imb(IMB_VAL),imb(IMB)]); imbq=imbq[~imbq.index.duplicated()].sort_index()
 
-preds=pd.read_csv("/downloads/work/test_preds.csv",index_col=0,parse_dates=True); preds.index=pd.to_datetime(preds.index,utc=True)
+preds=pd.read_csv(os.path.join(RESULTS, "test_preds.csv"),index_col=0,parse_dates=True); preds.index=pd.to_datetime(preds.index,utc=True)
 preds=preds[(preds.index>=T0)&(preds.index<=T1)]
 models=["Persistence","Ridge_nowx","Ridge_nwp","MLP_nwp","MultiTask_nwp"]
 sch=pd.DataFrame({m:(preds[f"{m}|load_mw"]-preds[f"{m}|wind_mw"]-preds[f"{m}|pv_mw"]) for m in models})
@@ -63,7 +72,7 @@ for m in models:
     ponly=(np.nansum(da_q*sq)*0.25+np.nansum(np.where(dqf>0,dqf*inc_q,dqf*dec_q))*0.25)/1e6
     rows.append(dict(model=m,hourly=hourly,qh=qcost,diff=qcost-hourly,price_only=ponly,actual_only=qcost-ponly))
 r=pd.DataFrame(rows)
-dsp=pd.read_csv("/downloads/work/dispatch_full.csv").set_index("model")
+dsp=pd.read_csv(os.path.join(RESULTS, "dispatch_full.csv")).set_index("model")
 r["rmse"]=dsp.RMSE.reindex(models).values; r["paper_hourly"]=dsp.TOTAL_MEUR.reindex(models).values
 r["rank_h"]=r.hourly.rank().astype(int); r["rank_q"]=r.qh.rank().astype(int)
 pd.set_option("display.width",220)
@@ -71,4 +80,4 @@ print(r.round(1).to_string(index=False))
 print("spearman(RMSE, hourly)  %.3f"%spearmanr(r.rmse,r.hourly).statistic)
 print("spearman(RMSE, quarter-hourly) %.3f"%spearmanr(r.rmse,r.qh).statistic)
 print("ordering hourly:",list(r.sort_values("hourly").model),"\nordering qh    :",list(r.sort_values("qh").model))
-r.to_csv("/downloads/work/qh_full.csv",index=False)
+r.to_csv(os.path.join(RESULTS, "qh_full.csv"),index=False)

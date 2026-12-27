@@ -1,5 +1,11 @@
 """Seasonal naive (24 and 168 h), ridge, MLP and gradient-boosted trees
 on the identical protocol; saves test predictions for the covariance decomposition."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import json, numpy as np, pandas as pd
 from sklearn.linear_model import Ridge
 from sklearn.neural_network import MLPRegressor
@@ -8,9 +14,9 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
-df = pd.read_csv("/downloads/elia_aligned_hourly.csv", index_col=0, parse_dates=True)
+df = pd.read_csv(ALIGNED, index_col=0, parse_dates=True)
 df.index = pd.to_datetime(df.index, utc=True)
-rep = json.load(open("/downloads/work/dataset_report.json"))
+rep = json.load(open(DATASET_REPORT))
 imputed = set(pd.to_datetime(rep["imputed_timestamps"], utc=True))
 H = 24
 LONG = {"train": ("2020-10-09", "2024-09-30 23:59:59"), "val": ("2024-10-01", "2025-09-30 23:59:59"),
@@ -18,7 +24,7 @@ LONG = {"train": ("2020-10-09", "2024-09-30 23:59:59"), "val": ("2024-10-01", "2
 SHORT = dict(LONG); SHORT["train"] = ("2024-02-01", "2024-09-30 23:59:59")
 
 def weather_centroid():
-    h = json.load(open("/downloads/elia_raw/weather_centroid.json"))["hourly"]
+    h = json.load(open(WEATHER_CENTROID))["hourly"]
     W = pd.DataFrame({k: v for k, v in h.items() if k != "time"},
                      index=pd.to_datetime(h["time"], utc=True)).reindex(df.index)
     for c in W.columns: W[c] = W[c].interpolate(limit_direction="both")
@@ -28,7 +34,7 @@ def weather_centroid():
     return W
 
 def nwp_prevday1():
-    h = json.load(open("/downloads/elia_raw/weather_nwp.json"))["hourly"]
+    h = json.load(open(NWP))["hourly"]
     W = pd.DataFrame({k: v for k, v in h.items() if k != "time"},
                      index=pd.to_datetime(h["time"], utc=True)).reindex(df.index)
     W = W.drop(columns=[c for c in W.columns if W[c].isna().all()])
@@ -95,8 +101,8 @@ for setname in ("baseline", "short_nwp"):
                              skill=round(1-rm/rp,4)))
         saved[(setname, col)] = dict(preds={k: v for k, v in preds.items()}, y=yte, idx=te.index)
         print("done", setname, lab, flush=True)
-r = pd.DataFrame(rows); r.to_csv("/downloads/work/baselines2.csv", index=False)
-np.savez_compressed("/downloads/work/baselines2_preds.npz",
+r = pd.DataFrame(rows); r.to_csv(os.path.join(RESULTS, "baselines2.csv"), index=False)
+np.savez_compressed(os.path.join(RESULTS, "baselines2_preds.npz"),
     **{f"{s}|{t}|{m}": v for (s, t), d in saved.items() for m, v in d["preds"].items()},
     **{f"{s}|{t}|y": d["y"] for (s, t), d in saved.items()},
     idx=list(saved[("baseline","load_mw")]["idx"].astype("int64").values))

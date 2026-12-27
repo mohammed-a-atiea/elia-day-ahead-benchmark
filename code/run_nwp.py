@@ -1,4 +1,10 @@
 """Short-window experiment: Feb 2024 - Oct 2026. Real 24h-lead NWP (previous_day1)."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import json
 import sys
 import numpy as np
@@ -11,9 +17,9 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
 SET = sys.argv[1]            # short_base | short_nwp
 H = 24
-df = pd.read_csv("/downloads/elia_aligned_hourly.csv", index_col=0, parse_dates=True)
+df = pd.read_csv(ALIGNED, index_col=0, parse_dates=True)
 df.index = pd.to_datetime(df.index, utc=True)
-rep = json.load(open("/downloads/work/dataset_report.json"))
+rep = json.load(open(DATASET_REPORT))
 imputed = set(pd.to_datetime(rep["imputed_timestamps"], utc=True))
 
 SPLITS = {"train": ("2024-02-01", "2024-09-30 23:59:59"),
@@ -22,7 +28,7 @@ SPLITS = {"train": ("2024-02-01", "2024-09-30 23:59:59"),
 TARGETS = {"load_mw": "Load", "wind_mw": "Wind", "pv_mw": "PV"}
 
 if SET == "short_nwp":
-    h = json.load(open("/downloads/elia_raw/weather_nwp.json"))["hourly"]
+    h = json.load(open(NWP))["hourly"]
     W = pd.DataFrame({k: v for k, v in h.items() if k != "time"},
                      index=pd.to_datetime(h["time"], utc=True)).reindex(df.index)
     W = W.drop(columns=[c for c in W.columns if W[c].isna().all()])
@@ -97,6 +103,6 @@ for col, label in TARGETS.items():
                      "R2": round(r2_score(yte, p), 4), "skill": round(1 - rm / rp, 4),
                      "ridge_alpha": best[1] if name == "Ridge" else None})
 out = pd.DataFrame(rows)
-out.to_csv(f"/downloads/work/nwp_{SET}.csv", index=False)
+out.to_csv(fos.path.join(RESULTS, f"nwp_{SET}.csv"), index=False)
 print(out.drop(columns=["ridge_alpha", "test_start", "test_end"]).to_string(index=False))
 print("test window:", out.test_start.iloc[0], "->", out.test_end.iloc[0], "n =", out.n_test.iloc[0])

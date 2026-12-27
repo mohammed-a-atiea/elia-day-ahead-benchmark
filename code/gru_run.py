@@ -1,4 +1,10 @@
 """Recurrent control: one GRU layer over the 24 hours ending at the target hour."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import json, sys, time
 import numpy as np, pandas as pd
 from gru_np import GRU
@@ -6,16 +12,16 @@ from gru_np import GRU
 SET = sys.argv[1] if len(sys.argv) > 1 else "short_nwp"
 SEED = int(sys.argv[2]) if len(sys.argv) > 2 else 0
 T = 24
-df = pd.read_csv("/downloads/elia_aligned_hourly.csv", index_col=0, parse_dates=True)
+df = pd.read_csv(ALIGNED, index_col=0, parse_dates=True)
 df.index = pd.to_datetime(df.index, utc=True)
-rep = json.load(open("/downloads/work/dataset_report.json"))
+rep = json.load(open(DATASET_REPORT))
 imputed = set(pd.to_datetime(rep["imputed_timestamps"], utc=True))
 SPLITS = {"train": ("2024-02-01","2024-09-30 23:59:59"), "val": ("2024-10-01","2025-09-30 23:59:59"),
           "test": ("2025-10-01","2026-10-25 23:59:59")}
 TARGETS = {"load_mw":"Load","wind_mw":"Wind","pv_mw":"PV"}
 
 if SET == "short_nwp":
-    h = json.load(open("/downloads/elia_raw/weather_nwp.json"))["hourly"]
+    h = json.load(open(NWP))["hourly"]
     W = pd.DataFrame({k:v for k,v in h.items() if k!="time"}, index=pd.to_datetime(h["time"],utc=True)).reindex(df.index)
     W = W.drop(columns=[c for c in W.columns if W[c].isna().all()])
     for c in W.columns: W[c]=W[c].interpolate(limit_direction="both")
@@ -74,5 +80,5 @@ for col,lab in TARGETS.items():
     print(f"{lab}: seed {SEED} GRU test RMSE {rmse:.1f} MW  (val {best[0]:.1f}, epochs {ep+1}, train {ttrain:.1f}s, {nparam} parameters, dim {Z.shape[2]})", flush=True)
     out.append({"set":SET,"target":lab.lower(),"model":"GRU (NumPy, 24 h window)","seed":SEED,"test_RMSE":rmse,"params":nparam,"train_s":round(ttrain,1)})
 import os
-f=f"/downloads/work/gru_{SET}_seed{SEED}.csv"
+f=fos.path.join(RESULTS, f"gru_{SET}_seed{SEED}.csv")
 pd.DataFrame(out).to_csv(f,index=False)

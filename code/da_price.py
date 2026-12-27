@@ -8,13 +8,19 @@ Usage:
     python da_price.py --stub                 # exercise the whole path without a key
     python da_price.py --token <ENTSOE_TOKEN> # fetch, validate and cache the real series
 """
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import argparse, json, os, sys, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 import numpy as np, pandas as pd
 
 API = "https://web-api.tp.entsoe.eu/api"
 AREA = "10YBE----------2"            # Belgian bidding zone
-CACHE = "/downloads/elia_raw/da_entsoe_be.json"
+CACHE = DA_PRICE
 CONSTANT = 80.0                       # EUR/MWh, the documented fallback
 NS = {"ns": "urn:iec62325.351:tc57wg16:451-3:publicationdocument:7:3"}
 

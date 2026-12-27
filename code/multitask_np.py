@@ -1,12 +1,18 @@
 """Shared-trunk MLP in numpy: identical architecture for single-task (one head)
 and multi-task (three heads), so the only difference is weight sharing."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, CODE, result, figure)
 import json
 import sys
 import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
-exec(open("/downloads/work/run_multitask.py").read().split("out_rows = []")[0])
+exec(open(os.path.join(CODE, "run_multitask.py")).read().split("out_rows = []")[0])
 
 H1, H2, EPOCHS, LR, BATCH = 32, 16, 40, 3e-3, 256
 
@@ -96,4 +102,4 @@ for tag in res.rep.unique():
         sel = (res.rep == tag) & (res.target == k)
         res.loc[sel, "skill_vs_single"] = 1 - res.loc[sel, "rmse"] / b
 print(res.drop(columns=["rmse"]).to_string(index=False))
-res.to_csv("/downloads/work/multitask_np.csv", index=False)
+res.to_csv(os.path.join(RESULTS, "multitask_np.csv"), index=False)

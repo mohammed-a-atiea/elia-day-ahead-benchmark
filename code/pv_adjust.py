@@ -1,18 +1,24 @@
 """PV module-temperature and clipping adjustment, direct irradiance model, NWP missing-hour sensitivity."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import json, numpy as np, pandas as pd
 from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error
 
-df = pd.read_csv("/downloads/elia_aligned_hourly.csv", index_col=0, parse_dates=True)
+df = pd.read_csv(ALIGNED, index_col=0, parse_dates=True)
 df.index = pd.to_datetime(df.index, utc=True)
-z = np.load("/downloads/work/baselines2_preds.npz")
+z = np.load(os.path.join(RESULTS, "baselines2_preds.npz"))
 idx = pd.to_datetime(z["idx"], utc=True)
 cap = df["cap_pv_mw"].reindex(idx).values
 
 # ---- 1. module temperature and inverter clipping on the NWP-driven PV model ----
-h = json.load(open("/downloads/elia_raw/weather_nwp.json"))["hourly"]
+h = json.load(open(NWP))["hourly"]
 W = pd.DataFrame({k: v for k, v in h.items() if k != "time"},
                  index=pd.to_datetime(h["time"], utc=True)).reindex(df.index)
 raw_nan = W["temperature_2m_previous_day1"].isna()

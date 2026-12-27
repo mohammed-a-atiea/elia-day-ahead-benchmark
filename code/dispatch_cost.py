@@ -1,5 +1,11 @@
 """Dispatch/cost experiment: settle each model's net-load schedule against
 Elia's realised quarter-hour imbalance prices, on the identical test window."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, CODE, result, figure)
 import json
 import numpy as np
 import pandas as pd
@@ -10,15 +16,15 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error, r2_score
 
 H = 24
-df = pd.read_csv("/downloads/elia_aligned_hourly.csv", index_col=0, parse_dates=True)
+df = pd.read_csv(ALIGNED, index_col=0, parse_dates=True)
 df.index = pd.to_datetime(df.index, utc=True)
-rep = json.load(open("/downloads/work/dataset_report.json"))
+rep = json.load(open(DATASET_REPORT))
 imputed = set(pd.to_datetime(rep["imputed_timestamps"], utc=True))
 SPLITS = {"train": ("2024-02-01", "2024-09-30 23:59:59"),
           "val": ("2024-10-01", "2025-09-30 23:59:59"),
           "test": ("2025-10-01", "2026-10-25 23:59:59")}
 
-h = json.load(open("/downloads/elia_raw/weather_nwp.json"))["hourly"]
+h = json.load(open(NWP))["hourly"]
 W = pd.DataFrame({k: v for k, v in h.items() if k != "time"},
                  index=pd.to_datetime(h["time"], utc=True)).reindex(df.index)
 W = W.drop(columns=[c for c in W.columns if W[c].isna().all()])
@@ -89,7 +95,7 @@ for col in ["load_mw", "wind_mw", "pv_mw"]:
             PRED_VAL[("MLP_nwp", col)] = pd.Series(m.predict(Xva), index=P["val"].index)
 
 # ---- multi-task (numpy shared trunk, union inputs, NWP) ----------------------
-src = open("/downloads/work/multitask_np.py").read()
+src = open(os.path.join(CODE, "multitask_np.py")).read()
 exec(src.split(chr(10) + "rows = []" + chr(10))[0])
 SPLITS.clear(); SPLITS.update({"train": ("2024-02-01", "2024-09-30 23:59:59"),
                                "val": ("2024-10-01", "2025-09-30 23:59:59"),
@@ -121,7 +127,7 @@ for m in MODELS:
 print("common test hours:", len(common))
 
 # ---- prices ------------------------------------------------------------------
-pr = pd.read_csv("/downloads/elia_raw/imbprices.csv", parse_dates=["datetime"])
+pr = pd.read_csv(IMB, parse_dates=["datetime"])
 pr = pr.set_index("datetime").sort_index()
 for c in ["marginalincrementalprice", "marginaldecrementalprice", "imbalanceprice"]:
     pr[c] = pd.to_numeric(pr[c], errors="coerce")
@@ -194,6 +200,6 @@ for m in MODELS:
                 "ramp_share_of_cost_pct": float(100 * c[r].sum() / c.sum())})
 tim = pd.DataFrame(tim)
 print(tim.round(2).to_string(index=False))
-res.to_csv("/downloads/work/dispatch_cost.csv", index=False)
-asym.to_csv("/downloads/work/dispatch_asymmetry.csv", index=False)
-tim.to_csv("/downloads/work/dispatch_timing.csv", index=False)
+res.to_csv(os.path.join(RESULTS, "dispatch_cost.csv"), index=False)
+asym.to_csv(os.path.join(RESULTS, "dispatch_asymmetry.csv"), index=False)
+tim.to_csv(os.path.join(RESULTS, "dispatch_timing.csv"), index=False)

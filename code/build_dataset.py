@@ -1,10 +1,58 @@
 """Assemble the aligned Belgium hourly dataset from the Elia extract + ERA5 + capacity."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import json
 import numpy as np
 import pandas as pd
 
-SRC = "/downloads/elia_solar_wind_load_hourly_2020-09-30_to_2026-10-25-6adbaf1d.csv"
-OUT = "/downloads/elia_aligned_hourly.csv"
+if "--report-only" in sys.argv:
+    # Rebuild the report from the shipped aligned file and extracts, without the raw
+    # quarter-hourly Elia extracts. The three build-time facts that only the raw
+    # source can establish (raw_nan_cells, imputed_hours, imputed_timestamps) are
+    # carried over from the existing report; everything else is recomputed here.
+    old = json.load(open(DATASET_REPORT)) if os.path.exists(DATASET_REPORT) else {}
+    df = pd.read_csv(ALIGNED, index_col=0, parse_dates=True)
+    df.index = pd.to_datetime(df.index, utc=True)
+    full = pd.date_range(df.index.min(), df.index.max(), freq="h", tz="UTC")
+    report = {"rows": len(df), "start_utc": str(df.index.min()), "end_utc": str(df.index.max()),
+              "missing_stamps": int(len(full) - len(df))}
+    for k in ("raw_nan_cells", "imputed_hours", "imputed_timestamps"):
+        report[k] = old[k]
+    offshore_raw = df["wind_mw_raw"] - df["wind_onshore_mw"]
+    neg = offshore_raw < 0
+    report["negative_offshore_rows"] = int(neg.sum())
+    report["negative_offshore_min_mw"] = round(float(offshore_raw[neg].min()), 1)
+    report["negative_offshore_median_mw"] = round(float(offshore_raw[neg].median()), 1)
+    report["wind_raw_min_mw"] = float(df["wind_mw_raw"].min())
+    report["wind_clipped_min_mw"] = float(df["wind_mw"].min())
+    cap = pd.read_csv(CAPACITY, index_col=0, parse_dates=True)
+    cap.index = cap.index.tz_localize("UTC")
+    cap = cap.rename(columns={"ods031": "cap_wind_total_mw", "ods032": "cap_pv_mw"})
+    split = pd.read_csv(CAPACITY_SPLIT, index_col=0, parse_dates=True)
+    split.index = split.index.tz_localize("UTC")
+    split = split.rename(columns={"Onshore": "cap_wind_on_mw", "Offshore": "cap_wind_off_mw"})
+    caps = cap.join(split)
+    caps = caps.reindex(caps.index.union(df.index)).interpolate(
+        method="time", limit_direction="both").reindex(df.index)
+    report["capacity_first"] = {c: float(caps[c].iloc[0]) for c in caps.columns}
+    report["capacity_last"] = {c: float(caps[c].iloc[-1]) for c in caps.columns}
+    report["era5_nan_after_align"] = int(df[["era5_ws100_on", "era5_ws100_off"]].isna().sum().sum())
+    report["output"] = os.path.relpath(ALIGNED, ROOT)
+    report["cols"] = list(df.columns)
+    report["target_summary"] = {
+        c: {"min": float(df[c].min()), "max": float(df[c].max()),
+            "mean": round(float(df[c].mean()), 2), "std": round(float(df[c].std()), 2)}
+        for c in ["load_mw", "wind_mw", "pv_mw", "net_load_mw"]}
+    json.dump(report, open(DATASET_REPORT, "w"), indent=2)
+    print(json.dumps(report, indent=2))
+    sys.exit(0)
+
+SRC = raw("elia_solar_wind_load_hourly_2020-09-30_to_2026-10-25-6adbaf1d.csv")
+OUT = ALIGNED
 
 df = pd.read_csv(SRC, parse_dates=["datetime_utc"])
 df = df.set_index("datetime_utc").sort_index()
@@ -47,10 +95,10 @@ report["wind_raw_min_mw"] = float(df["wind_mw_raw"].min())
 report["wind_clipped_min_mw"] = float(df["wind_mw"].min())
 
 # ---- installed capacity (monthly from Elia monitoredcapacity, interpolated) ----
-cap = pd.read_csv("/downloads/elia_raw/capacity_monthly.csv", index_col=0, parse_dates=True)
+cap = pd.read_csv(CAPACITY, index_col=0, parse_dates=True)
 cap.index = cap.index.tz_localize("UTC")
 cap = cap.rename(columns={"ods031": "cap_wind_total_mw", "ods032": "cap_pv_mw"})
-split = pd.read_csv("/downloads/elia_raw/capacity_wind_split_monthly.csv", index_col=0, parse_dates=True)
+split = pd.read_csv(CAPACITY_SPLIT, index_col=0, parse_dates=True)
 split.index = split.index.tz_localize("UTC")
 split = split.rename(columns={"Onshore": "cap_wind_on_mw", "Offshore": "cap_wind_off_mw"})
 caps = cap.join(split)
@@ -66,10 +114,10 @@ def era5(path):
     s = pd.Series(h["wind_speed_100m"], index=pd.to_datetime(h["time"], utc=True))
     return s.reindex(df.index).interpolate(limit_direction="both")
 
-df["era5_ws100_on"] = era5("/downloads/elia_raw/era5_wind100m.json").values
+df["era5_ws100_on"] = era5(os.path.join(RAW, "era5_wind100m.json")).values
 for tag in ["51.05_3.72", "50.85_4.35", "50.45_4.85", "51.2_5.5"]:
-    df[f"era5_ws100_on_{tag}"] = era5(f"/downloads/elia_raw/era5_on_{tag}.json").values
-df["era5_ws100_off"] = era5("/downloads/elia_raw/era5_wind100m_offshore.json").values
+    df[f"era5_ws100_on_{tag}"] = era5(fos.path.join(RAW, "era5_on_{tag}.json")).values
+df["era5_ws100_off"] = era5(os.path.join(RAW, "era5_wind100m_offshore.json")).values
 report["era5_nan_after_align"] = int(df[["era5_ws100_on", "era5_ws100_off"]].isna().sum().sum())
 
 # ---- local time features + solar geometry (Brussels local clock) --------------
@@ -165,5 +213,5 @@ report["target_summary"] = {
     c: {"min": float(df[c].min()), "max": float(df[c].max()),
         "mean": round(float(df[c].mean()), 2), "std": round(float(df[c].std()), 2)}
     for c in ["load_mw", "wind_mw", "pv_mw", "net_load_mw"]}
-json.dump(report, open("/downloads/work/dataset_report.json", "w"), indent=2)
+json.dump(report, open(DATASET_REPORT, "w"), indent=2)
 print(json.dumps(report, indent=2))

@@ -1,9 +1,12 @@
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1, IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT, ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, CODE, result, figure)
 import json, sys, numpy as np, pandas as pd
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-src=open('/downloads/work/multitask_np.py').read()
+src=open(os.path.join(CODE, 'multitask_np.py')).read()
 exec(src.split(chr(10)+'rows = []'+chr(10))[0])          # brings in train_mlp, BACK, etc.
-h=json.load(open('/downloads/elia_raw/weather_centroid.json'))['hourly']
+h=json.load(open(WEATHER_CENTROID))['hourly']
 W=pd.DataFrame({k:v for k,v in h.items() if k!='time'},index=pd.to_datetime(h['time'],utc=True)).reindex(df.index)
 for c in W.columns: W[c]=W[c].interpolate(limit_direction='both')
 rad=np.deg2rad(W['wind_direction_100m']); W['u100']=-W['wind_speed_100m']*np.sin(rad); W['v100']=-W['wind_speed_100m']*np.cos(rad)
@@ -37,4 +40,4 @@ for s in r.set.unique():
     for k in r.target.unique():
         b=r[(r.set==s)&(r.target==k)&(r.model=='single-task')].rmse.iloc[0]
         sel=(r.set==s)&(r.target==k); r.loc[sel,'skill_vs_single']=1-r.loc[sel,'rmse']/b
-print(r.drop(columns=['rmse']).to_string(index=False)); r.to_csv('/downloads/work/weather_multitask.csv',index=False)
+print(r.drop(columns=['rmse']).to_string(index=False)); r.to_csv(os.path.join(RESULTS, 'weather_multitask.csv'),index=False)

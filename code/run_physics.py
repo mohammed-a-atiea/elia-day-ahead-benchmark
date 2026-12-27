@@ -4,6 +4,12 @@ PV   : forecast clear-sky index kt = PV / ceiling, map back through the ceiling.
 Wind : forecast implied wind speed from an aggregate fleet power curve, map back.
 Load : unchanged (no physics representation).
 """
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import json
 import numpy as np
 import pandas as pd
@@ -14,9 +20,9 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
 H = 24
-df = pd.read_csv("/downloads/elia_aligned_hourly.csv", index_col=0, parse_dates=True)
+df = pd.read_csv(ALIGNED, index_col=0, parse_dates=True)
 df.index = pd.to_datetime(df.index, utc=True)
-rep = json.load(open("/downloads/work/dataset_report.json"))
+rep = json.load(open(DATASET_REPORT))
 imputed = set(pd.to_datetime(rep["imputed_timestamps"], utc=True))
 
 SPLITS = {"train": ("2020-10-09", "2024-09-30 23:59:59"),
@@ -176,6 +182,6 @@ res_df = pd.DataFrame(rows)
 print("\n=== per-target representations ===")
 print(res_df[["target", "rep", "model", "RMSE_MW", "MAE_MW", "R2", "skill",
               "space_RMSE", "space_MAE"]].to_string(index=False))
-res_df.to_csv("/downloads/work/physics_results.csv", index=False)
+res_df.to_csv(os.path.join(RESULTS, "physics_results.csv"), index=False)
 json.dump({"cens_low": cens_low, "cens_high": cens_high, "max_p": float(p.max()),
-           "v_implied_max": float(v_imp.max())}, open("/downloads/work/wind_censoring.json", "w"))
+           "v_implied_max": float(v_imp.max())}, open(os.path.join(RESULTS, "wind_censoring.json"), "w"))

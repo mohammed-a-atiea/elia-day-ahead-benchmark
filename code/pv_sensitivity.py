@@ -1,4 +1,10 @@
 """PV physical sensitivity: tilt/azimuth, module temperature, clipping, direct irradiance."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import json, numpy as np, pandas as pd
 from sklearn.linear_model import Ridge
 from sklearn.neural_network import MLPRegressor
@@ -7,9 +13,9 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error
 
 lat, lon = 50.5, 4.5
-df = pd.read_csv("/downloads/elia_aligned_hourly.csv", index_col=0, parse_dates=True)
+df = pd.read_csv(ALIGNED, index_col=0, parse_dates=True)
 df.index = pd.to_datetime(df.index, utc=True)
-rep = json.load(open("/downloads/work/dataset_report.json"))
+rep = json.load(open(DATASET_REPORT))
 imputed = set(pd.to_datetime(rep["imputed_timestamps"], utc=True))
 SPL = {"train": ("2020-10-09", "2024-09-30 23:59:59"), "val": ("2024-10-01", "2025-09-30 23:59:59"),
        "test": ("2025-10-01", "2026-10-25 23:59:59")}
@@ -96,4 +102,4 @@ for tilt,az,tag in [(20,180,"20 deg, south"),(35,180,"35 deg, south (base)"),(50
                      mlp_rmse_mw=round(r["MLP"]["rmse_mw"],1),
                      ridge_rmse_kt=round(r["Ridge"]["rmse_kt"],4)))
     print(rows[-1], flush=True)
-pd.DataFrame(rows).to_csv("/downloads/work/pv_tilt_sensitivity.csv",index=False)
+pd.DataFrame(rows).to_csv(os.path.join(RESULTS, "pv_tilt_sensitivity.csv"),index=False)

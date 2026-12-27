@@ -1,9 +1,15 @@
 """Physical feasibility screen on the assembled dataset."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import json
 import numpy as np
 import pandas as pd
 
-df = pd.read_csv("/downloads/elia_aligned_hourly.csv", index_col=0, parse_dates=True)
+df = pd.read_csv(ALIGNED, index_col=0, parse_dates=True)
 df.index = pd.to_datetime(df.index, utc=True)
 out = {}
 
@@ -71,6 +77,6 @@ out["net_load_ramp"] = {
     "gt500": int((ramp.abs() > 500).sum()), "gt1000": int((ramp.abs() > 1000).sum()),
     "gt2000": int((ramp.abs() > 2000).sum()),
 }
-pd.DataFrame({"env_wind_mw": env_w}, index=df.index).to_csv("/downloads/work/env_wind.csv")
-json.dump(out, open("/downloads/work/feasibility.json", "w"), indent=2)
+pd.DataFrame({"env_wind_mw": env_w}, index=df.index).to_csv(os.path.join(RESULTS, "env_wind.csv"))
+json.dump(out, open(os.path.join(RESULTS, "feasibility.json"), "w"), indent=2)
 print(json.dumps(out, indent=2))

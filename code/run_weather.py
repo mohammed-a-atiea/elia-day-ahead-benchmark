@@ -1,4 +1,10 @@
 """Weather features: baseline (no weather), honest (weather at t-24), perfect (weather at t)."""
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import (ALIGNED, DATASET_REPORT, NWP, WEATHER_CENTROID, WEATHER_PREVDAY1,
+                   IMB, IMB_VAL, DA_PRICE, CAPACITY, CAPACITY_SPLIT,
+                   ROOT, DATA, EXTRACTS, RESULTS, FIGURES, RAW, result, figure)
 import json
 import sys
 import numpy as np
@@ -11,13 +17,13 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
 SET = sys.argv[1]                      # baseline | honest | perfect
 H = 24
-df = pd.read_csv("/downloads/elia_aligned_hourly.csv", index_col=0, parse_dates=True)
+df = pd.read_csv(ALIGNED, index_col=0, parse_dates=True)
 df.index = pd.to_datetime(df.index, utc=True)
-rep = json.load(open("/downloads/work/dataset_report.json"))
+rep = json.load(open(DATASET_REPORT))
 imputed = set(pd.to_datetime(rep["imputed_timestamps"], utc=True))
 
 # ---- weather -----------------------------------------------------------------
-h = json.load(open("/downloads/elia_raw/weather_centroid.json"))["hourly"]
+h = json.load(open(WEATHER_CENTROID))["hourly"]
 W = pd.DataFrame({k: v for k, v in h.items() if k != "time"},
                  index=pd.to_datetime(h["time"], utc=True)).reindex(df.index)
 for c in W.columns:
@@ -103,5 +109,5 @@ for col, label in TARGETS.items():
                      "R2": round(r2_score(yte, p), 4), "skill": round(1 - rm / rp, 4),
                      "ridge_alpha": best[1] if name == "Ridge" else None})
 out = pd.DataFrame(rows)
-out.to_csv(f"/downloads/work/weather_{SET}.csv", index=False)
+out.to_csv(fos.path.join(RESULTS, f"weather_{SET}.csv"), index=False)
 print(out.drop(columns=["ridge_alpha"]).to_string(index=False))

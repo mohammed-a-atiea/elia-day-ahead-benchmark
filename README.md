@@ -4,7 +4,7 @@ Manuscript: "What day-ahead forecasting is worth: an open benchmark for solar, w
 Belgian grid, and why the model matters less than the forecast".
 
 Repository: https://github.com/mohammed-a-atiea/elia-day-ahead-benchmark (public). This archive holds
-99 entries: 94 files and 5 directories. A DOI will be minted when the archive is deposited with
+105 entries: 100 files and 5 directories. A DOI will be minted when the archive is deposited with
 Zenodo; until then the repository URL is the stable pointer.
 
 This archive contains the code that produced every number, table and figure in the manuscript, the
@@ -37,8 +37,6 @@ recurrent layer written directly in NumPy as well (gru_np.py), with its analytic
 against finite differences before use.
 
 ## Licence and redistribution
-
-Project code is licensed under MIT (see LICENSE-CODE); project data, result tables and figures are released under CC BY 4.0 (see LICENSE). The third-party material described below remains governed by its stated terms, including the Elia Open Data Licence, Open-Meteo licence and attribution, and ENTSO-E source terms.
 
 Elia measurements and prices are published under the Elia Open Data Licence: datasets ods001 (load),
 ods031 (wind), ods032 and its continuation ods209 (solar), ods134 (imbalance prices) and the monitored
@@ -81,9 +79,10 @@ recorded in Section 4.8 of the manuscript.
 | 16 | fig_framework4.py | Figure 1 (PNG 600 dpi, SVG, PDF) |
 | 17 | mt_stats.py | results/mt_stats.csv, Table 6b (block lengths 24/72/168/336 h, p-values, Holm correction) |
 | 18 | gru_np.py, gru_run.py | results/gru_short_nwp_seed0.csv, _seed1.csv, _seed2.csv, the recurrent control reported in Section 7 (one run per seed, ~20-60 s per target); the seed-0 file reproduces results/gru_short_nwp.csv, the earlier single run, to every printed digit |
-| 19 | qh_full.py | results/qh_full.csv, the quarter-hourly settlement sensitivity reported in Section 7 |
-| 20 | dispatch_cost.py | results/dispatch_cost.csv, dispatch_asymmetry.csv, dispatch_timing.csv, the price-asymmetry and error-timing decompositions |
-| 21 | run_multitask.py, multitask_np.py, nwp_mt.py, wx_mt.py | results/multitask_np.csv, multitask_physics.csv, nwp_multitask.csv, weather_multitask.csv, the single-run multi-task controls that precede the ten-seed protocol of Table 6 |
+| 19 | wind_inverse_sensitivity.py | results/wind_inverse_sensitivity.csv and results/wind_inverse_mlp_seeds.csv, the wind-inverse identifiability discussion of Section 4.5.1 (one run per treatment and seed; the two CSVs tabulate those runs) |
+| 20 | qh_full.py | results/qh_full.csv, the quarter-hourly settlement sensitivity reported in Section 7 |
+| 21 | dispatch_cost.py | results/dispatch_cost.csv, dispatch_asymmetry.csv, dispatch_timing.csv, the price-asymmetry and error-timing decompositions |
+| 22 | run_multitask.py, multitask_np.py, nwp_mt.py, wx_mt.py | results/multitask_np.csv, multitask_physics.csv, nwp_multitask.csv, weather_multitask.csv, the single-run multi-task controls that precede the ten-seed protocol of Table 6 |
 
 ## Seeds
 
@@ -96,11 +95,64 @@ Table 6b therefore agree cell by cell.
 
 ## Running it
 
-Scripts read the assembled CSV from an absolute path (`/downloads/elia_aligned_hourly.csv` in the
-original environment); adjust that constant at the top of each script, or run them from a directory
-where the file is at that path. mt_seeds.py takes a time budget in seconds and is resumable: it appends
-each finished (experiment, seed) pair to results/mt_seeds.csv and skips it on a later run, so the
-ten-seed experiment can be completed in several sittings.
+No script contains an absolute path. `code/config.py` resolves the data, result and figure
+directories from the location of the repository, and every script imports from it, so a fresh
+clone runs where it stands:
+
+    python code/build_dataset.py     # needs data/raw/, see "What is not included"
+    python code/run_pipeline.py
+    python code/baselines2.py
+    ...
+    python code/qh_full.py
+
+and the full order is the table of scripts above. mt_seeds.py takes a time budget in seconds and is
+resumable: it appends each finished (experiment, seed) pair to results/mt_seeds.csv and skips it on a
+later run, so the ten-seed experiment can be completed in several sittings.
+
+### What regenerates from this archive, and what does not
+
+The result tables every manuscript table was generated from are shipped in `results/`, and
+`code/tables.py` (in the manuscript repository) turns them into the manuscript's tables directly, so
+every number in the paper is reproducible from this archive alone.
+
+Re-running the modelling chain from scratch is a different matter. Three things are needed that the
+archive does not ship, because they are large or are derived:
+
+  - the four raw quarter-hourly Elia measurement extracts, for `build_dataset.py`;
+  - the two quarter-hourly ENTSO-E A44 price exports for the Belgian zone, 2025 and 2026, for
+    `qh_full.py`, to be placed in `data/raw/entsoe_a44_BE_2025.csv` and `_2026.csv` (the archive
+    ships the hourly series derived from them in `data/da_entsoe_be.json`);
+  - the quarter-hourly wind and PV series that `qh_full.py` reads, to be placed in
+    `data/raw/wind_q.csv` and `data/raw/pv_q.csv`, in the columns the script reads (`datetime`,
+    `offshoreonshore`, `measured` for wind; `datetime`, `measured` for PV); they are the 15-minute
+    Elia extracts listed above, before the hourly averaging;
+  - the intermediate prediction files that later steps consume (`results/preds_mt/`,
+    `results/baselines2_preds.npz`), which are written by the earlier steps in the order above and
+    are not shipped.
+
+## Weather archive and its provenance
+
+The NWP series is the Open-Meteo previous-runs forecast product at 50.494 N, 4.495 E, fields with
+the `previous_day1` suffix (value predicted 24 hours before valid time). The exact request, the
+field list with its units and non-null counts, the retrieval metadata and the SHA-256 of the
+archived response are in `code/nwp_provenance.json`; the response is
+`data/extracts/weather_nwp.json`; and `code/fetch_nwp.py` re-issues the request and compares the
+fresh response field by field against the archive. No model identifier was requested or recorded,
+so the archive is the default previous-runs chain and nothing more.
+
+## Licence
+
+Two licences, stated in LICENSE and LICENSE-CODE.
+
+  - The code in `code/` is released under the MIT licence (LICENSE-CODE).
+  - The assembled dataset, the downloaded extracts, the result tables and the figures are released
+    under CC BY 4.0 (LICENSE), which is the Creative Commons Attribution 4.0 International legal
+    code.
+
+Neither licence adds anything to the third-party terms that apply to the redistributed material:
+the Elia measurements and prices stay under the Elia Open Data Licence, the Open-Meteo extracts
+under CC-BY 4.0 with attribution to Open-Meteo.com and the underlying ECMWF/ERA5 data, and the
+day-ahead price series derives from the ENTSO-E transparency platform.
 
 ## What is not included
 
