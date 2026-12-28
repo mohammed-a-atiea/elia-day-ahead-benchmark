@@ -375,16 +375,19 @@ build it describes.
   4.8 and 5.6 and the Discussion call the same object a covariance three times. One word now covers
   all four: Section 5.8 defines it as the covariance term in its unnormalised sense, a sum of centred
   products in million euro and not divided by the number of hours, and the other three stand.
-- Section 5.8's "used in its unnormalised sense throughout" becomes "for this term", because Section
-  4.7 uses the word in its normalised sense, where the covariances are means of products.
+- The DOCX is generated from the same source with every formula as plain Unicode text and no OMML
+  objects, and with an explicit grid on every table. No number changes.
 
 ## V26
 
-- The DOCX is rebuilt from the same source with every formula as plain Unicode text and no OMML
-  objects, table rows set not to break across a page, explicit table grids, and the `\ifanonymized`
-  conditionals resolved so that the data-availability paragraph and the keywords appear in both
-  variants. The earlier converter split rows across pages, dropped the quarter-hourly identity of
-  Section 5.6 and the ratio in Table 10, and left four conditionals unresolved. No number changes.
+- Section 5.8's "used in its unnormalised sense throughout" becomes "for this term", because Section
+  4.7 uses the word in its normalised sense, where the covariances are means of products.
+- The DOCX converter is corrected on five points: every table row carries `cantSplit` so no row breaks
+  across a page, the quarter-hourly identity of Section 5.6 renders with its brackets and overbars
+  instead of a collapsed expression, the ratio in Table 10 is restored, the keywords line is emitted,
+  and the `\ifanonymized` conditionals are resolved so that the data-availability paragraph and the
+  keywords appear in both variants. The formula-to-Unicode conversion and the table grids were
+  already in the V25 DOCX. No number changes.
 
 ## V27
 
@@ -417,3 +420,11 @@ build it describes.
 - Section 5.7's cross-point dispersion was called "a spread", which is the word the paper uses
   throughout for the day-ahead to imbalance price spread; it is now the cross-point range, defined in
   the same clause as the difference between the highest and the lowest of the five points.
+
+## V29
+
+- Section 5.7 called the weighted variant a capacity-weighted mean of the five points. In
+  `code/spatial_wind.py` it is a mean of the four extra points only, offshore and onshore weighted by
+  Elia's hourly capacity, with the centroid speed dropped from the feature list; the cross-point
+  range is over all five. The clause and the qualification that follows it now say so.
+- The abstract's operator sentence takes a conjunction in place of the comma splice.
