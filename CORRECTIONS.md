@@ -368,9 +368,52 @@ build it describes.
   neither, Europe PMC has no record, and the publisher's page shows "Published: 20 December 2026"
   with no volume or article number. The entry is left as it stands, and this line records that the
   check was made rather than missed.
+
+## V25
+
 - Section 5.8 called the demeaned part "a sum of centred products and not a covariance" while Sections
   4.8 and 5.6 and the Discussion call the same object a covariance three times. One word now covers
   all four: Section 5.8 defines it as the covariance term in its unnormalised sense, a sum of centred
   products in million euro and not divided by the number of hours, and the other three stand.
 - Section 5.8's "used in its unnormalised sense throughout" becomes "for this term", because Section
   4.7 uses the word in its normalised sense, where the covariances are means of products.
+
+## V26
+
+- The DOCX is rebuilt from the same source with every formula as plain Unicode text and no OMML
+  objects, table rows set not to break across a page, explicit table grids, and the `\ifanonymized`
+  conditionals resolved so that the data-availability paragraph and the keywords appear in both
+  variants. The earlier converter split rows across pages, dropped the quarter-hourly identity of
+  Section 5.6 and the ratio in Table 10, and left four conditionals unresolved. No number changes.
+
+## V27
+
+- Section 7 said the drop-626 gains move "under one megawatt in each case", which is false for the
+  network, where 279.9 to 281.2 is 1.3 MW; it now says "by at most 1.3 MW".
+- Section 5.6 called the 79.9 to 153.0 million euro perfect-foresight gap "the only difference of any
+  size"; it is now the largest difference in the table and the only one that is resolvable for every
+  schedule, with the three resolved pairs that do not involve perfect foresight named at 43.4, minus
+  70.0 and 9.8 million euro. Checked against `results/settlement_gate_pairs.csv`.
+- Section 5.7 now says what separates the two spatial variants: the first gives each of the five
+  points its own block of columns and coefficients, the second collapses them into one aggregate.
+- Section 4.6 states that the physics transformation is applied to the inputs as well as to the
+  target, so a model whose own target is load still reads transformed wind and photovoltaic columns,
+  and gives the single-task load arm's 519.2 to 504.3 MW as the evidence; checked in
+  `code/mlp_multitask.py` and `code/mt_gate.py`.
+- The spatial bullet under "What the third referee's asks added" named values from the pre-re-index
+  alignment as superseded without saying what replaces them; it now names the full-block 205.9,
+  279.9 and 186.9, the drop-626 205.5, 281.2 and 186.5 that Section 5.7 prints, and the
+  capacity-weighted network's 247.5 and 249.2, which the paper does not print and the two
+  `spatial_wind_nn_union` result files do.
+- `BUILD.md` said the delivered PDF was built with the epoch unset and therefore carries its real
+  build date. The delivered file is the epoch build, CreationDate and ModDate both
+  `D:20220101050000Z`, and that is why a clone of the archive reproduces it byte for byte.
+
+## V28
+
+- The abstract's operator sentence is split in two: the rank-correlation sentence ends where the
+  operator's forecast is introduced, and the operator gets its own sentence giving its accuracy, its
+  issue time relative to the information the models read, and its cost rank. No number changes.
+- Section 5.7's cross-point dispersion was called "a spread", which is the word the paper uses
+  throughout for the day-ahead to imbalance price spread; it is now the cross-point range, defined in
+  the same clause as the difference between the highest and the lowest of the five points.
