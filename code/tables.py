@@ -163,9 +163,10 @@ def t2b():
     rows = [
         ["Calendar terms", f"{len(cal)}", "the delivery hour", "none, fixed by the clock"],
         ["Levels of the target series", f"{per_target_lvl} per target", "read at L",
-         "10:00 on the day before delivery, two hours before the gate"],
+         "10:00 on the day before delivery, complete at 11:00, one hour before the gate"],
         ["Rolling statistics of the target series", f"{per_target_rol} per target",
-         "windows ending at L", "10:00 on the day before delivery, two hours before the gate"],
+         "windows ending at L",
+         "10:00 on the day before delivery, complete at 11:00, one hour before the gate"],
         ["Archived weather fields", f"{len(raw)}", "the delivery hour",
          "forecast from the 00Z run of the day before"],
         ["Derived weather features", f"{len(der)}", "the delivery hour", "the same run"],
@@ -181,7 +182,7 @@ def t2b():
              f"10:00 to 11:00. A single-target model takes {base} columns without weather and {weather} "
              f"with it; the multi-task model takes the union of the three per-target blocks and the "
              f"weather block, {multi} columns. Nothing read at L or from a rolling window ending at L "
-             f"is later than two hours before the gate.",
+             f"is later than one hour before the gate.",
         colspec=">{\\raggedright\\arraybackslash}p{3.9cm}>{\\raggedright\\arraybackslash}p{2.3cm}>{\\raggedright\\arraybackslash}p{3.4cm}>{\\raggedright\\arraybackslash}p{4.6cm}",
         header=["Feature family", "Columns", "Anchor", "Latest observation used"],
         rows=rows,

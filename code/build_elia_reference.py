@@ -9,7 +9,7 @@ files have.
 Vintages, as published by Elia:
   wind   ods031, dayahead11hforecast, the sum of the five series (Offshore/Federal/Elia,
          Onshore/Flanders/Dso, Onshore/Flanders/Elia, Onshore/Wallonia/Dso,
-         Onshore/Wallonia/Elia). 11:00 D-1 vintage: one hour after the last interval the models read.
+         Onshore/Wallonia/Elia). 11:00 D-1 vintage: issued at the instant the last interval the models read completes.
   solar  ods032, dayahead11hforecast, region Belgium. Same vintage.
   load   ods001, dayaheadforecast. 18:00 D-1 vintage, six hours later than our gate,
          so it is the conservative reference and is reported as such.

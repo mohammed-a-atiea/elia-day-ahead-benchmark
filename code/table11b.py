@@ -2,7 +2,10 @@
 
 Spearman's rho between root-mean-square error and total settlement cost, inside each regime, under
 three row sets, with n and the exact two-sided permutation p-value. With n of four, five or six the
-null distribution of rho is enumerable, so the p-value is exact rather than estimated.
+null distribution of rho is enumerable, so the p-value is exact rather than estimated. After
+writing the table it prints the whole-block correlations the text quotes beside it: the six
+pre-declared schedules, the same six with the operator's forecast as a seventh, and the five that
+are gate-feasible.
 
 Usage: python3 code/table11b.py
 """
@@ -59,3 +62,22 @@ out = os.path.join(G, "manuscript", "tables", "v8_tab11b.tex")
 os.makedirs(os.path.dirname(out), exist_ok=True)
 open(out, "w").write("\n".join(lines))
 print("wrote", os.path.relpath(out, G))
+
+# The whole-block values the text quotes beside this table: the six pre-declared schedules, the
+# same six with the operator's published forecast as a seventh, and the five that are
+# gate-feasible. Same error and cost columns as Table 12b's regimes, same exact enumeration.
+BLOCK = pd.read_csv(f"{G}/results/settlement_gate_two_stage.csv").set_index("model")
+SIX = ["Persistence (frozen at the cutoff)", "Persistence (same hour, previous day)",
+       "Ridge, with weather", "Ridge, no weather", "Multi-task net, with weather",
+       "Single-task neural net, with weather"]
+SETS_BLOCK = [("six pre-declared", SIX),
+              ("seven with the operator", SIX + ["Elia day-ahead forecast (operator reference)"]),
+              ("five gate-feasible", [m for m in SIX if m != "Persistence (same hour, previous day)"])]
+print()
+print("whole block, net-load RMSE against total cost:")
+for name, ms in SETS_BLOCK:
+    d = BLOCK.loc[ms]
+    x, y = list(d.net_rmse), list(d.TOT)
+    r = rho(x, y)
+    p, tot = exact_p(x, y)
+    print("  %-24s rho %+.3f  n %d  p %.3f  %d orderings" % (name, r, len(ms), p, tot))

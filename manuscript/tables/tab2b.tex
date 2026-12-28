@@ -4,8 +4,8 @@
 \textbf{Feature family} & \textbf{Columns} & \textbf{Anchor} & \textbf{Latest observation used} \\
 \hline
 Calendar terms & 6 & the delivery hour & none, fixed by the clock \\
-Levels of the target series & 6 per target & read at L & 10:00 on the day before delivery, two hours before the gate \\
-Rolling statistics of the target series & 5 per target & windows ending at L & 10:00 on the day before delivery, two hours before the gate \\
+Levels of the target series & 6 per target & read at L & 10:00 on the day before delivery, complete at 11:00, one hour before the gate \\
+Rolling statistics of the target series & 5 per target & windows ending at L & 10:00 on the day before delivery, complete at 11:00, one hour before the gate \\
 Archived weather fields & 10 & the delivery hour & forecast from the 00Z run of the day before \\
 Derived weather features & 3 & the delivery hour & the same run \\
 Lead time & 1, recorded & the gate closure & none, not an input \\

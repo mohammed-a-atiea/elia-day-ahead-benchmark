@@ -428,3 +428,75 @@ build it describes.
   Elia's hourly capacity, with the centroid speed dropped from the feature list; the cross-point
   range is over all five. The clause and the qualification that follows it now say so.
 - The abstract's operator sentence takes a conjunction in place of the comma splice.
+
+## V30
+
+- The snapshot timing is stated once, and every place that gave it now agrees. Section 4.1 said the
+  snapshot was taken "two hours before the gate closure" and, in the same paragraph, that Elia
+  stamps each record with the start of its interval, so that the record labelled 10:00 covers 10:00
+  to 11:00. Both cannot hold: if the record labelled 10:00 is the last one included, the data end at
+  11:00, one hour before the 12:00 gate, and the two hours is the distance to the label and not to
+  availability. The paper now says the snapshot is the set of intervals labelled 10:00 local and
+  earlier, that its last label sits two hours before the gate and the data it carries end an hour
+  before it, and the UTC sentence gives both offsets: that interval is labelled 08:00 in Belgian
+  summer time and 09:00 in winter time and completes at 09:00 and 10:00, an hour before the gate at
+  10:00 and 11:00 UTC. The same correction runs through the Introduction, contribution 1, the
+  Figure 1 caption, Section 4.2 and the two Table 2b rows, which read "10:00 on the day before
+  delivery, complete at 11:00, one hour before the gate". Table 2c needed no change: it already
+  gave the interval, its end at 11:00 local and a one-hour margin. No feature, no data and no table
+  value changes, because `code/build_features.py` takes L as the interval labelled 10:00 local
+  throughout, and `code/tables.py` reproduces the fragment byte for byte.
+- Section 4.1's corroboration sentence coordinated a finite clause with a bare noun phrase: "since the
+  earliest load record Elia publishes is 2014-12-31T23:00Z, which is 2015-01-01 00:00 in Brussels, and the
+  quarter-hourly series step at :00, :15, :30 and :45", where the second half could be read as having no
+  verb. It is now two sentences, the second reading "The quarter-hourly records are stamped at :00, :15,
+  :30 and :45." Tables 2b and 2c sit at the top of page 8 in the named build and the paragraph resumes
+  below them, so the page break was landing inside that sentence and leaving a lower-case fragment; it now
+  falls at the sentence end. The blinded build carries the same words and reads continuously at that point,
+  because the author block on its first page shifts the text by three lines.
+- `code/build_elia_reference.py`'s docstring gave the 11:00 vintage as "one hour after the last interval the
+  models read", which is the label-based reading Section 5.5 no longer uses. It now says the product is
+  issued at the instant that interval completes. No number changes.
+- Section 4.9's publication margin was stated for one offset. The 00Z run is published four to six
+  hours after 00 UTC, which is four to six hours before the summer gate at 10:00 UTC and five to
+  seven before the winter one at 11:00, so "more than four hours before the gate closed" becomes
+  "at least four hours in summer and at least five in winter".
+- Section 5.5 gave the operator an information advantage "on every target and not only on load",
+  and said the wind and photovoltaic margins were measured against a handicap. On the vintages the
+  paper itself records, that is false for those two targets: Elia's `dayahead11hforecast` for wind
+  and for photovoltaic production is issued at 11:00 on the day before delivery, which is the
+  instant the last interval the models read completes, so it reads no later measurement than they
+  do. Only the 18:00 `dayaheadforecast` for load is later, and by seven hours rather than eight.
+  The paragraph now gives the two issue times as offsets from the completion of that interval,
+  keeps the row's non-feasibility on the load vintage, and says that the wind and photovoltaic
+  margins are between products of the same vintage while the load margin is not. No number
+  changes: 405.9, 357.8 and 368.0 MW against 465.2, 735.1 and 594.3.
+- The abstract's operator sentence said the forecast "is issued one hour and eight hours after the
+  information our models read and is therefore not gate-feasible", which was wrong twice: an hour
+  after the label is the instant the interval completes, and the non-feasibility comes from the
+  load vintage alone. It now reads "its load vintage is issued six hours after the gate closure, so
+  it is not gate-feasible", and keeps its accuracy and its sixth-of-seven cost rank. The conclusion
+  and the Table 9 caption were checked and carry the load vintage only, so neither needed a change.
+- The feature layer was described in Section 3 and in the Figure 1 caption as holding "only
+  information available at the gate closure". Section 3's own paragraph discloses that the measured
+  series are validated historical values and that the protocol fixes the index and not the vintage,
+  so the layer holds only information dated at or before the gate closure, and both places now say
+  that. The vintage limitation stays where it already was.
+- Section 4.3 defines frozen persistence: it holds the value at L for every delivery hour, reads
+  nothing later than the snapshot and is feasible at the gate. The name was carried in every
+  settlement table, and in the new five-schedule ranking, without ever being defined in prose.
+- Section 5.6 and the exact-permutation paragraph carry a third rank correlation beside the two
+  they had: minus 0.400 over the five schedules that are gate-feasible, frozen persistence, ridge
+  with and without weather and the two neural nets, with an exact two-sided permutation p-value of
+  0.517 over the 120 orderings, 62 of which are at least as extreme as the observed value. The
+  error and cost columns are the ones the existing pair uses, `net_rmse` and `TOT` in
+  `results/settlement_gate_two_stage.csv`, and the enumeration is the one Table 12b already uses:
+  720 orderings for six schedules, 5,040 for seven, 120 for five. The six included same-hour
+  persistence, which Section 4.3 reports as retrospective, and the seventh row is the operator's,
+  which is not gate-feasible; over the feasible set the correlation keeps its sign and loses
+  magnitude, so the abstract is unchanged. `code/table11b.py` now prints all three whole-block
+  values, so the two the paper already quoted are reproducible from the archive rather than stated
+  only in the text.
+- The DOCX is not rebuilt for this version. The converter that produced the V25 to V29 DOCX is not
+  in the archive and was not available to this build, so the two PDFs are the artefacts of V30 and
+  the DOCX will have to be rebuilt before submission.

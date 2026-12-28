@@ -45,7 +45,7 @@ not superseded.
 | Table 10, ramp and calm hours | `code/tables_v8.py` | `results/ramp_cost_denominator.csv` |
 | Table 11, spatial input | `code/tables_v8.py` | `results/spatial_wind_ridge_union.csv`, `results/spatial_wind_nn_union.csv` |
 | Table 12, spread regimes | `code/tables_v8.py` | `results/settlement_regimes.csv` |
-| Table 12b, rank correlation by regime | `code/table11b.py` | `results/settlement_regimes.csv` |
+| Table 12b, rank correlation by regime | `code/table11b.py` | `results/settlement_regimes.csv`, and `results/settlement_gate_two_stage.csv` for the whole-block values it prints beside the table |
 | not part of the paper: `v8_tab12.tex`, the quarter-hourly settlement table from an earlier version | `code/tables_v8.py` | `results/qh_gate.csv` |
 
 `code/tables.py` also writes `tab4_earlier.tex` and `tab7_earlier.tex`, the earlier pipeline's
@@ -111,6 +111,7 @@ python3 code/wind_inverse_tabulate.py  # the two wind-inverse tables
 python3 code/tables.py                # Tables 1, 2, 2b, 3, 8, and the earlier-pipeline 4 and 7
 python3 code/tables_v8_std.py         # Tables 4 and 7
 python3 code/tables_v8.py             # Tables 5, 5b, 5c, 6, 6b, 6c, 9, 10, 11
+python3 code/table11b.py              # Table 12b, and the whole-block correlations the text quotes
 python3 code/table_map.py             # the mapping above, read from the table files
 python3 code/fig1_v8.py; python3 code/figures_paper.py; python3 code/fig3_v8.py; python3 code/figs_v8.py; python3 code/figs_cost_v8.py  # Figures 1 to 8
 
