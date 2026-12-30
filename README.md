@@ -97,6 +97,8 @@ appears somewhere a reader can find it.
 ## Reproducing
 
 ```
+export ENTSOE_TOKEN=...             # Transparency Platform web API token, for the line below only
+python3 code/fetch_day_ahead_prices.py  # day-ahead prices, fetched rather than redistributed
 python3 code/build_dataset.py        # assembled hourly file from the Elia extracts
 python3 code/build_features.py       # feature file at the gate-closure origin
 python3 code/baselines_clean.py all  # single-target baselines
@@ -132,18 +134,22 @@ shell-escape or external tool requirement.
 
 In: the scripts above, the result files every table is generated from, the multi-task prediction
 arrays under `results/mt_preds/` that the bootstrap reads, the feature file and the assembled hourly
-file, the price extracts, the single-runs forecast archive `data/nwp_gate.csv` with its request log
-`data/nwp_gate_provenance.jsonl`, the Elia day-ahead forecast pulls under `data/raw/elia_forecast/`
-that `build_elia_reference.py` reads so the operator reference builds with no network, and the
-correction log.
+file, the Elia price extracts, the single-runs forecast archive `data/nwp_gate.csv` with its request
+log `data/nwp_gate_provenance.jsonl`, the Elia day-ahead forecast pulls under
+`data/raw/elia_forecast/` that `build_elia_reference.py` reads so the operator reference builds with
+no network, and the correction log.
 
 Out: the four raw quarter-hourly Elia measurement extracts. They are large and are redistributed by
 Elia under its own licence, so they are not shipped. The assembled hourly file
 `data/elia_aligned_hourly.csv` ships instead, and a reader who wants to rebuild it from source needs
 the portal extract placed at `data/raw/<name>.csv`, which is the path `build_dataset.py` reads.
-Also out: the intermediate prediction dumps that no shipped script reads, and the diagnostic scripts
-used while checking the pipeline, which produce nothing the paper reports. The one prediction dump
-that is shipped, `results/test_preds.csv`, is there because Figure 3 is drawn from it.
+Out as well: the day-ahead prices, `data/drive_a.csv`, `data/drive_b.csv` and
+`data/da_entsoe_be.json`. They are third-party data that this repository does not redistribute;
+`code/fetch_day_ahead_prices.py` rebuilds all three from the Transparency Platform under its own
+terms, and the settlement tables need that download first. Also out: the intermediate prediction
+dumps that no shipped script reads, and the diagnostic scripts used while checking the pipeline,
+which produce nothing the paper reports. The one prediction dump that is shipped,
+`results/test_preds.csv`, is there because Figure 3 is drawn from it.
 
 The settlement numbers in Tables 9, 10 and 11 and Figures 7 and 8 come from the gate-closure path:
 `settlement_gate.py`, `settle_boosting.py`, `spread_regimes.py` and the spatial runs write
@@ -154,8 +160,13 @@ settlement script is not shipped, and the tables it produced are not part of the
 
 ## Data and licences
 
-Measurements and prices: Elia open data (ods001, ods031, ods032, ods134) under the Elia Open Data
-Licence; day-ahead prices from the ENTSO-E transparency platform, document A44. Weather: Open-Meteo
-single-runs forecast and reanalysis, redistributed under CC BY 4.0 with attribution to Open-Meteo
-and to ECMWF. Code under the MIT licence (`LICENSE-CODE`); assembled data, extracts, result tables
-and figures under CC BY 4.0 (`LICENSE`). `CORRECTIONS.md` records what changed between versions.
+Measurements and imbalance prices: Elia open data (ods001, ods031, ods032, ods134) under the Elia
+Open Data Licence. Day-ahead prices: the ENTSO-E Transparency Platform, document A44 for the Belgian
+bidding zone, published under Article 12.1(d) of Regulation (EU) 543/2013. The prices belong to the
+power exchange that publishes them, and they are not on ENTSO-E's list of data available for free
+re-use, so they are not redistributed here: anyone reproducing the settlement tables obtains them
+from the Transparency Platform under its terms, and `code/fetch_day_ahead_prices.py` performs that
+download and writes the three files the settlement path reads. Weather: Open-Meteo single-runs
+forecast and reanalysis, redistributed under CC BY 4.0 with attribution to Open-Meteo and to ECMWF.
+Code under the MIT licence (`LICENSE-CODE`); assembled data, Elia extracts, result tables and figures
+under CC BY 4.0 (`LICENSE`). `CORRECTIONS.md` records what changed between versions.

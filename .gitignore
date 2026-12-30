@@ -6,6 +6,11 @@ data/raw/*
 # except the Elia day-ahead forecast pulls, which the operator reference needs to run offline
 !data/raw/elia_forecast/
 
+# third-party day-ahead prices, not redistributed; code/fetch_day_ahead_prices.py rebuilds them
+data/drive_a.csv
+data/drive_b.csv
+data/da_entsoe_be.json
+
 # intermediate predictions written by the earlier steps, not shipped
 results/preds.pkl
 results/preds_mt/

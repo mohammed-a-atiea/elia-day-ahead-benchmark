@@ -1,0 +1,18 @@
+NOTICE
+
+Two licences cover this repository: the code under the MIT licence (`LICENSE-CODE`), and the
+assembled dataset, the Elia extracts, the result tables and the figures under CC BY 4.0 (`LICENSE`).
+
+Three files this repository used to carry are no longer distributed here:
+
+    data/drive_a.csv
+    data/drive_b.csv
+    data/da_entsoe_be.json
+
+They held the day-ahead electricity prices of the Belgian bidding zone, taken from the ENTSO-E
+Transparency Platform, document A44, published under Article 12.1(d) of Regulation (EU) 543/2013.
+Those prices are third-party data: they belong to the power exchange that publishes them, and they
+are not on ENTSO-E's list of data available for free re-use. The CC BY 4.0 licence never covered
+them and this repository was not in a position to grant it, so they were removed.
+`code/fetch_day_ahead_prices.py` downloads them from the Transparency Platform under its own terms,
+which is what anyone reproducing the settlement tables has to do.
